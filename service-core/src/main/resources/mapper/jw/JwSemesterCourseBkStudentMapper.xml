@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterCourseBkStudentMapper">
+    <select id="bySemesterId" resultType="com.yq.ms.entity.jw.JwSemesterCourseBkStudent">
+        SELECT
+        ks.*,bk.semester_id,bk.organization_id,bk.course_id
+        FROM
+        t_jw_semester_course_bk_student ks
+        LEFT JOIN t_jw_semester_course_bk bk ON bk.id=ks.bk_id
+
+        WHERE ks.is_delete=0 AND bk.xxq_id =#{id}
+    </select>
+
+    <select id="cxbkxy" resultType="com.yq.ms.entity.jw.JwSemesterCourseBkStudent" parameterType="com.yq.ms.entity.jw.JwSemesterCourseBk">
+        SELECT
+        qj.student_id,COUNT(qj.id) bkcs
+        FROM
+        t_jw_semester_course_user_qj qj
+        LEFT JOIN t_jw_semester_course_timetable jsct ON qj.timetable_id=jsct.id
+        WHERE qj.is_delete=0 AND jsct.is_delete=0
+        AND jsct.semester_id=#{v.semesterId}
+        AND jsct.organization_id=#{v.organizationId}
+        AND jsct.course_id=#{v.courseId}
+        GROUP BY qj.student_id
+    </select>
+
+    <select id="page" resultType="com.yq.ms.entity.jw.JwSemesterCourseBkStudent" parameterType="com.yq.ms.entity.common.PageVo">
+        SELECT
+        stu.id,
+        jc.`name` course_name,
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name,
+        js.`name` semester_name,
+        ts.username student_name,
+        stu.bkcs,stu.create_time
+        FROM
+        t_jw_semester_course_bk_student stu
+        LEFT JOIN t_jw_semester_course_bk bk ON bk.id = stu.bk_id
+        LEFT JOIN t_jw_semester_course_timetable t ON t.semester_id =bk.semester_id AND t.organization_id=bk.organization_id AND t.course_id=bk.course_id
+        LEFT JOIN t_jw_course jc ON jc.id = t.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id = jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id = jc.bx_id
+        LEFT JOIN t_jw_semester js ON js.id=bk.semester_id
+        LEFT JOIN t_student ts ON ts.id=stu.student_id
+
+        WHERE stu.is_delete=0 AND bk.is_delete=0 AND stu.bk_id=#{v.id}
+        <if test="v.like!=null and v.like!=''">
+            and ts.username like '%' #{v.like} '%'
+        </if>
+        GROUP BY stu.student_id
+        ORDER BY stu.create_time
+    </select>
+</mapper>

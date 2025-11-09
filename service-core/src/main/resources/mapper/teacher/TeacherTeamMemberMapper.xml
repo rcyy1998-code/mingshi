@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.teacher.TeacherTeamMemberMapper">
+
+    <select id="byId" resultType="com.yq.ms.entity.teacher.TeacherTeamMember">
+
+        SELECT
+        ttm.* ,dl.`name` jw_speciality_dl_name ,zy.`name` jw_speciality_zy_name
+        FROM
+        t_teacher_team_member ttm
+        LEFT JOIN t_jw_speciality dl ON dl.id=ttm.jw_speciality_dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ttm.jw_speciality_zy_id
+        where ttm.id=#{id}
+    </select>
+</mapper>

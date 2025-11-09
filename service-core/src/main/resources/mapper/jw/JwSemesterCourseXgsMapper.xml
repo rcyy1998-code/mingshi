@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterCourseXgsMapper">
+
+
+    <select id="kfp" parameterType="com.yq.ms.vo.JwSemesterCourseXgsVo" resultType="com.yq.ms.dto.JwSemesterCourseXgsDto">
+        SELECT
+        jsc.id, jsc.zkc,jc.`name`,xgs.id gl_id
+        FROM
+        t_jw_semester_course jsc
+        LEFT JOIN t_jw_course jc ON jc.id=jsc.course_id
+        LEFT JOIN t_jw_semester_course_xgs xgs ON xgs.semester_id=jsc.semester_id AND xgs.course_id=jsc.course_id AND xgs.organization_id=jsc.organization_id and xgs.teacher_id=#{v.teacherId} AND xgs.is_delete=0
+        WHERE jsc.is_delete=0
+        <if test="v.organizationId!=null">
+            AND jsc.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.dlId!=null">
+            and jc.dl_id=#{v.dlId}
+        </if>
+        <if test="v.zyId!=null">
+            AND jc.zy_id=#{v.zyId}
+        </if>
+        <if test="v.bxId!=null">
+            AND jc.bx_id=#{v.bxId}
+        </if>
+
+    </select>
+
+    <select id="yfp" parameterType="com.yq.ms.vo.JwSemesterCourseXgsVo" resultType="com.yq.ms.entity.jw.JwCourse">
+        SELECT
+        jc.*,xgs.id gl_id,dl.`name` dl_name,zy.`name` zy_name,bx.`name` bx_name
+        FROM
+        t_jw_semester_course_xgs xgs
+        LEFT JOIN t_jw_course jc ON jc.id=xgs.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id=jc.bx_id
+        WHERE xgs.is_delete=0 AND xgs.teacher_id=#{v.teacherId}
+    </select>
+
+
+    <select id="kclb" resultType="com.yq.ms.dto.XgsKcDto" parameterType="com.yq.ms.vo.XgsKcVo">
+        SELECT
+        jsct.id,o.`name`  organization_name,jc.id course_id,jc.`name` course_name,jsct.rq ,
+        jsct.skkssj,jsct.skjssj,jsc.zkc,js.state,jsqd.id  qdid,ti.`name` teacher_name,
+        ( SELECT ct.dqkc FROM  t_jw_semester_course_timetable ct
+        WHERE   ct.semester_id = jsct.semester_id
+        AND ct.organization_id = jsct.organization_id AND ct.course_id = jsct.course_id AND ct.rq>=#{v.rq} LIMIT 0,1 ) dqkc
+        FROM
+        t_jw_semester_course_timetable jsct
+        LEFT JOIN t_organization o ON o.id=jsct.organization_id
+        LEFT JOIN t_jw_course jc ON jc.id=jsct.course_id
+        LEFT JOIN t_jw_semester_course jsc ON jsc.semester_id=jsct.semester_id and jsc.organization_id=jsct.organization_id and jsc.course_id=jsct.course_id
+        LEFT JOIN t_jw_semester js ON js.id=jsct.semester_id
+        LEFT JOIN t_jw_semester_course_teacher_qd jsqd ON jsqd.timetable_id=jsct.id
+        LEFT JOIN t_jw_semester_course_xgs xgs ON xgs.semester_id=jsct.semester_id and xgs.organization_id=jsct.organization_id and xgs.course_id=jsct.course_id AND xgs.teacher_id=#{v.teacherId}
+        LEFT JOIN t_teacher_information ti ON ti.id=jsct.teacher_id
+        WHERE jsct.is_delete=0 AND xgs.id IS NOT NULL
+
+        <if test="v.ksrq!=null and v.ksrq!=''">
+            and rq>=#{v.ksrq}
+        </if>
+        <if test="v.jsrq!=null and v.jsrq!=''">
+            AND rq&lt;=#{v.jsrq}
+        </if>
+        <if test="v.state!=null">
+            AND js.state=#{v.state}
+        </if>
+        <if test="v.organizationId!=null">
+            AND jsct.organization_id=#{v.organizationId}
+        </if>
+
+        GROUP BY jsct.semester_id,jsct.organization_id,jsct.course_id
+    </select>
+</mapper>

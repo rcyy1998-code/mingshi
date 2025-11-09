@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.student.StudentExtendMapper">
+
+    <select id="all" resultType="com.yq.ms.entity.student.StudentExtend" parameterType="java.lang.Long">
+        SELECT
+        u.id parent_id,u.wechat_name user_name,u.wechat_head_portrait user_img ,u.phone user_phone
+        FROM
+        t_student_extend se
+        LEFT JOIN t_user u ON u.id=se.parent_id
+
+        WHERE se.is_delete=0 AND se.type=2 AND se.student_id=#{studentId}
+    </select>
+</mapper>

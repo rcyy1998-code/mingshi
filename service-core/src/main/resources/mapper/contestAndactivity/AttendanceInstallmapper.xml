@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.AttendanceInstallMapper">
+    <select id="selpage" resultType="com.yq.ms.entity.contestAndactivity.AttendanceInstall">
+        select ta.* from t_attendance_install ta
+        left join t_contest ton on ta.contest_id = ton.id
+        where ta.position_id = #{model.positionId}  and ta.is_delete = 0
+        <if test="model.contestType !=null  ">
+            and ta.contest_type = #{model.contestType}
+        </if>
+        <if test="model.like !=null  and model.like !='' ">
+            and ton.contest_name  like CONCAT('%', #{model.like}, '%')
+        </if>
+    </select>
+</mapper>

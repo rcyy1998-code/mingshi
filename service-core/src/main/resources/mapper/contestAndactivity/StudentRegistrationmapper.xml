@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.StudentRegistrationMapper">
+
+    <select id="cxsssybm" resultType="com.yq.ms.entity.contestAndactivity.StudentRegistration">
+        SELECT tsr.*,tcon.contest_name contestName,tcon.contest_type,tor.`name` organizationName,tsr.create_time  FROM t_student_registration tsr
+        LEFT JOIN t_contest tcon ON tsr.contest_id = tcon.id
+        left join t_organization tor on tor.id = tcon.create_user_id
+        WHERE tsr.is_delete = 0  and  tsr.activity_id is null
+        <if test="vo.organizationId !=null">
+            and   tcon.create_user_id = #{vo.organizationId }
+        </if>
+        <if test="vo.type !=null">
+            and   tcon.contest_type = #{vo.type}
+        </if>
+        <if test="vo.payment !=null">
+            and   tsr.fee_examine = #{vo.payment}
+        </if>
+        <if test="vo.zfstate !=null">
+            and   tsr.fee_type = #{vo.zfstate}
+        </if>
+
+        <if test="vo.like !=null and vo.like !='' ">
+            and   tsr.stu_name like CONCAT('%',#{vo.like }, '%')
+        </if>
+        <if test="vo.phone !=null and vo.phone !='' ">
+            and   tsr.phone like CONCAT('%',#{vo.phone }, '%')
+        </if>
+        order by tsr.create_time desc
+    </select>
+
+    <select id="cxhdsybm" resultType="com.yq.ms.entity.contestAndactivity.StudentRegistration">
+        SELECT tsr.*,ta.activity_name ,tor.`name` organizationName FROM t_student_registration tsr
+        LEFT JOIN t_activity  ta ON tsr.activity_id = ta.id
+        left join t_organization tor on tor.id = ta.position_id
+        WHERE tsr.is_delete = 0  and  tsr.contest_id is null
+        <if test="vo.organizationId !=null">
+            and   ta.position_id = #{vo.organizationId }
+        </if>
+        <if test="vo.like !=null and vo.like !='' ">
+            and   tsr.stu_name like CONCAT('%',#{vo.like }, '%')
+        </if>
+        <if test="vo.phone !=null and vo.phone !='' ">
+            and   tsr.phone like CONCAT('%',#{vo.phone }, '%')
+        </if>
+        <if test="vo.payment !=null">
+            and   tsr.fee_examine = #{vo.payment}
+        </if>
+        <if test="vo.zfstate !=null">
+            and   tsr.fee_type = #{vo.zfstate}
+        </if>
+        order by tsr.id desc
+    </select>
+
+    <select id="contestSum" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM t_student_registration  tsr
+        <if test="vo.type ==0">
+        LEFT JOIN t_contest tcon  ON
+            tsr.contest_id = tcon.id
+        </if>
+        <if test="vo.type ==1">
+            LEFT JOIN t_activity tac on
+            tsr.activity_id = tac.id
+        </if>
+        WHERE  tsr.is_delete = 0
+        <if test="vo.payment !=null">
+          and tcon.contest_type = #{vo.payment}
+        </if>
+        <if test="vo.code !=null and vo.code !='' ">
+            and   tsr.create_time like CONCAT('%',#{vo.code}, '%')
+        </if>
+
+        <if test="vo.zfstate ==0">
+            <if test="vo.id !=null">
+                and tcon.create_user_id = #{vo.id}
+            </if>
+          and  tsr.activity_id is NULL
+        </if>
+        <if test="vo.zfstate ==1">
+            <if test="vo.id !=null">
+                and tac.position_id = #{vo.id}
+            </if>
+            and  tsr.contest_id is NULL
+        </if>
+
+    </select>
+
+    <select id="contestbs" resultType="java.lang.Double">
+        SELECT SUM(tsr.fee) FROM t_student_registration  tsr
+        WHERE  tsr.is_delete = 0 and contest_id = #{contestId}
+        <if test="type !=null">
+            and tsr.fee_examine != 1
+        </if>
+    </select>
+
+    <select id="contestls" resultType="java.lang.Double">
+        SELECT SUM(tsr.fee) FROM t_student_registration  tsr
+        LEFT JOIN t_contest tcon on tsr.contest_id = tcon.id
+        WHERE  tsr.is_delete = 0 and tcon.parent_id = #{contestId}
+        <if test="type !=null">
+            and tsr.fee_examine != 1
+        </if>
+    </select>
+
+    <select id="activityyear" resultType="java.lang.Double">
+        SELECT SUM(tsr.fee) FROM t_student_registration  tsr
+        WHERE  tsr.is_delete = 0
+        and tsr.create_time  and tsr.create_time like CONCAT('%',#{code}, '%')
+          and tsr.contest_id is null
+        <if test="type !=null">
+            and tsr.fee_examine != 1
+        </if>
+    </select>
+
+    <select id="activityToone" resultType="java.lang.Double">
+        SELECT SUM(tsr.fee) FROM t_student_registration  tsr
+        LEFT JOIN t_activity tac on tsr.activity_id = tac.id
+        WHERE  tsr.is_delete = 0 and tsr.activity_id = #{contestId}
+        <if test="type !=null">
+            and tsr.fee_examine != 1
+        </if>
+    </select>
+</mapper>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.RegistrationCompetitionPointMapper">
+    <select id="pageExamine" resultType="com.yq.ms.entity.contestAndactivity.StudentRegistration">
+        select tr.*,tcon.contest_name   from   t_student_registration tr
+        left join t_contest tcon on  tr.contest_id = tcon.id
+        where tr.is_delete = 0  and tr.contest_id = #{vo.id}
+        <if test="vo.userName !=null  and vo.userName !='' ">
+            and tr.stu_name like CONCAT('%', #{vo.userName}, '%')
+        </if>
+        <if test="vo.phone !=null  and vo.phone !='' ">
+            and tr.phone like CONCAT('%', #{vo.phone}, '%')
+        </if>
+        <if test="vo.entryType ==1 ">
+            and tr.entry_type = 1
+        </if>
+        <if test="vo.entryType ==2 ">
+            and tr.entry_type = 2
+        </if>
+        <if test="vo.examineType ==0">
+            and ((tr.examine = #{vo.examineType} and tr.fee_examine = 2) or
+            (tr.works_examine = 0  and tr.fee_examine = 2) or (tr.examine = 1 and tr.fee_examine = 2)
+            or (tr.works_examine = 1 and tr.fee_examine = 2) or(tr.examine = #{vo.examineType} and tr.fee_examine is null )
+            or (tr.works_examine is null and tr.fee_examine = 2)
+            or (tr.works_examine = 0 and tr.fee_examine is null ) )
+        </if>
+        <if test="vo.examineType ==1">
+            and (tr.examine = #{vo.examineType} and (tr.works_examine = 1 or tcon.is_upload = 1))
+        </if>
+        <if test="vo.examineType ==2">
+            and (tr.examine = #{vo.examineType} or tr.works_examine = 2)
+        </if>
+        <if test="vo.worksExamine !=null">
+            and tr.works_examine = #{vo.worksExamine}
+        </if>
+        and (tr.is_formal = 1 or tr.is_formal is null  or ( tr.fee_examine = 2 and  tr.is_formal = 0))
+    </select>
+
+
+    <select id="pageExamineRefuse" resultType="com.yq.ms.entity.contestAndactivity.StudentRegistration">
+        select *  from   t_student_registration tr
+        where tr.is_delete = 0
+        <if test="vo.userName !=null  and vo.userName !='' ">
+            and tr.stu_name like CONCAT('%', #{vo.userName}, '%')
+        </if>
+        <if test="vo.phone !=null  and vo.phone !='' ">
+            and tr.phone like CONCAT('%', #{vo.phone}, '%')
+        </if>
+        <if test="vo.entryType ==1 ">
+            and tr.entry_type = 1
+        </if>
+        <if test="vo.entryType ==2 ">
+            and tr.entry_type = 2
+            and tr.is_leader = 1
+        </if>
+        and tr.contest_id = #{vo.id}
+        and (tr.examine = 2 or tr.works_examine = 2 )
+    </select>
+
+    <select id="pointMessage" resultType="com.yq.ms.entity.contestAndactivity.RegistrationCompetitionPoint">
+        SELECT trc.*,tcr.state  FROM  t_registration_competition_point trc
+         LEFT JOIN  t_contest_result tcr  ON trc.id  = tcr.contest_extend_id
+        where (tcr.contest_form_id = #{contestFormId} OR tcr.contest_form_id IS NULL )
+          and (tcr.is_delete = 0 OR tcr.is_delete IS NULL)  and  trc.contest_id = #{contestId}
+        order BY trc.create_time asc
+
+
+    </select>
+
+
+    <select id="application" resultType="com.yq.ms.entity.contestAndactivity.StudentRegistration">
+        select tsr.*,tcon.contest_name,tu.wechat_name nickname,tu.phone nickPhone,tor.name organName  from t_student_registration tsr
+        left join t_contest tcon on tsr.contest_id = tcon.id
+        left join t_user tu  on tsr.create_user_id = tu.id
+        left join t_organization tor on tcon.create_user_id = tor.id
+        where tsr.is_delete = 0  and  tsr.id = #{contestFormId}
+
+    </select>
+
+</mapper>

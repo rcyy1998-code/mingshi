@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.ClaimRecordMapper">
+    <select id="pages" resultType="com.yq.ms.entity.contestAndactivity.ClaimRecord">
+        SELECT tcl.*,tsr.phone,tsr.stu_name,tcon.contest_name FROM t_claim_record tcl
+            LEFT JOIN  t_student_registration tsr on tsr.id = tcl.content_form_id
+            LEFT JOIN t_merit tme on tcl.merit_id = tme.id
+            LEFT JOIN t_contest tcon on tcon.id = tsr.contest_id
+        where tcl.is_delete = 0  and  tme.id  = #{model.id}
+        <if test="model.phone !=null and model.phone !=''">
+            and tsr.phone like CONCAT('%', #{model.phone}, '%')
+        </if>
+        <if test="model.payment !=null ">
+            and tcl.is_scene_email= #{model.payment}
+        </if>
+        <if test="model.userName !=null and model.userName !=''">
+            and tsr.stu_name like CONCAT('%', #{model.userName}, '%')
+        </if>
+        <if test="model.idCard !=null  and model.idCard !='' ">
+            and tsr.id_card like CONCAT('%', #{model.idCard}, '%')
+        </if>
+    </select>
+</mapper>

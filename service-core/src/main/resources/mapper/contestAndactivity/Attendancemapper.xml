@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.AttendanceMapper">
+    <select id="pages" resultType="com.yq.ms.entity.contestAndactivity.Attendance">
+        select ta.*,tc.contest_name contestName,tsr.stu_name,tsr.phone,tsr.id_card idCard,tu.wechat_name,tu.nickname  from t_attendance ta
+        left join t_contest tc on ta.contest_id = tc.id
+        left join t_student_registration tsr on  ta.content_form_id = tsr.id
+        left join t_user tu on tsr.create_user_id = tu.id
+        where ta.is_delete = 0  and ta.contest_extend_id = #{vo.contestExtendId}
+        <if test="vo.registrationGroupId !=null  and vo.registrationGroupId !='' ">
+            and ta.registration_group_id = #{vo.registrationGroupId}
+        </if>
+        <if test="vo.registrationGroupTypeId !=null  and vo.registrationGroupTypeId !='' ">
+            and ta.registration_group_type_id = #{vo.registrationGroupTypeId}
+        </if>
+        <if test="vo.userName !=null and vo.userName !=''">
+            and tsr.stu_name like CONCAT('%', #{vo.userName}, '%')
+        </if>
+
+        <if test="vo.phone !=null  and vo.phone !='' ">
+            and tsr.phone like CONCAT('%', #{vo.phone}, '%')
+        </if>
+        <if test="vo.idCard !=null  and vo.idCard !='' ">
+            and tsr.id_card like CONCAT('%', #{vo.idCard}, '%')
+        </if>
+    </select>
+
+    <select id="activityToAttendance" resultType="com.yq.ms.entity.contestAndactivity.Attendance">
+        select ta.*,tac.activity_name ,tsr.stu_name,tsr.phone from t_attendance ta
+            left join t_activity tac on ta.activity_id = tac.id
+            left join t_student_registration tsr on  ta.content_form_id = tsr.id
+            where ta.is_delete = 0  and tac.id = #{vo.id}
+        <if test="vo.stuId !=null  and vo.stuId !='' ">
+            and tsr.stu_id = #{vo.stuId}
+        </if>
+
+        <if test="vo.userName !=null  and vo.userName !='' ">
+            and tsr.stu_name like CONCAT('%', #{vo.userName}, '%')
+        </if>
+        <if test="vo.phone !=null  and vo.phone !='' ">
+            and tsr.phone like CONCAT('%', #{vo.phone}, '%')
+        </if>
+    </select>
+
+    <select id="attendances" resultType="com.yq.ms.entity.contestAndactivity.Attendance">
+          select ta.*,tsr.stu_name,tsr.phone,tsr.sex from t_attendance ta
+            left  join t_student_registration tsr on ta.content_form_id = tsr.id
+          where ta.is_delete = 0   and ta.is_attendance = #{model.isAttendance}
+        <if test="model.activityId !=null ">
+            and ta.activity_id = #{model.activityId}
+        </if>
+        <if test="model.contestExtendId !=null ">
+            and ta.contest_extend_id = #{model.contestExtendId}
+        </if>
+        <if test="model.like !=null  and model.like !='' ">
+            and ((tsr.stu_name like CONCAT('%', #{model.like}, '%') )or
+                (tsr.phone like CONCAT('%', #{model.like}, '%'))
+                )
+        </if>
+
+
+
+    </select>
+
+
+    <select id="studentAttendance" resultType="com.yq.ms.entity.contestAndactivity.Attendance">
+        SELECT tat.*,ta.activity_name,tsr.stu_name,tsr.phone FROM t_attendance  tat
+            LEFT JOIN t_activity ta ON tat.activity_id = ta.id
+            LEFT JOIN t_student_registration tsr on tat.content_form_id = tsr.id
+        WHERE tat.is_delete = 0
+          and tsr.stu_id = #{vo.id}
+          and ta.id = #{vo.activityId}
+          and tat.activity_id is not NULL
+    </select>
+</mapper>

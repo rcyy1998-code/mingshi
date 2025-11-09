@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.teacher.TeacherAppointRecordMapper">
+
+    <select id="list" parameterType="com.yq.ms.entity.common.PageVo" resultType="com.yq.ms.entity.teacher.TeacherAppointRecord">
+        SELECT tar.*,o.`name` organization_name,u.nickname,ti.create_time cjsj FROM t_teacher_appoint_record tar
+        LEFT JOIN t_teacher_information ti ON tar.teacher_id=ti.id
+        LEFT JOIN t_organization o ON o.id=ti.organization_id
+        LEFT JOIN t_user u ON ti.create_user_id=u.id
+        WHERE tar.is_delete=0 AND tar.teacher_id=#{v.id}
+    </select>
+</mapper>

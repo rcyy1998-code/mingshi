@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.JudgesMapper">
+    <select id="pageCup" resultType="com.yq.ms.entity.contestAndactivity.Judges">
+        select tct.contest_name ,tcp.point_name,trg.group_name,tgc.category_name,tju.* from t_judges tju
+        left join t_contest ton on tju.contest_id = ton.id
+        left join t_registration_competition_point tcp on tju.contest_extend_id = tcp.id
+        left join t_contest tct on tct.id = tcp.contest_id
+        left join  t_group_category tgc on tju.registration_group_type_id = tgc.id
+        left join t_registration_group trg on  tju.registration_group_id = trg.id
+        where tju.is_delete = 0  and ton.contest_type = 0
+        <if test="model.contestName !=null  and model.contestName !='' ">
+            and ton.contest_name like CONCAT('%', #{model.contestName}, '%')
+        </if>
+        <if test="model.pointName !=null  and model.pointName !='' ">
+            and tcp.point_name like CONCAT('%', #{model.pointName}, '%')
+        </if>
+        <if test="model.registrationGroupName !=null  and model.registrationGroupName !='' ">
+            and trg.group_name like CONCAT('%', #{model.registrationGroupName}, '%')
+        </if>
+        <if test="model.registrationGroupTypeName !=null  and model.registrationGroupTypeName !='' ">
+            and tgc.category_name like CONCAT('%', #{model.registrationGroupTypeName}, '%')
+        </if>
+
+    </select>
+
+    <select id="selpage" resultType="com.yq.ms.entity.contestAndactivity.Judges">
+    select tju.* from t_judges tju
+        left join t_contest ton on tju.contest_id = ton.id
+        where tju.position_id = #{model.positionId}  and tju.is_delete = 0
+        <if test="model.contestType !=null  ">
+            and tju.contest_type = #{model.contestType}
+        </if>
+        <if test="model.like !=null  and model.like !='' ">
+            and ton.contest_name  like CONCAT('%', #{model.like}, '%')
+        </if>
+
+    </select>
+
+</mapper>

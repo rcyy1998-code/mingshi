@@ -1,0 +1,22 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+  cloud:
+    nacos:
+      #注册中心
+      discovery:
+        server-addr: 172.25.123.222:8848
+        username: nacos
+        password: nacos123
+        namespace: c0c2c860-ec48-48fd-959f-65cd3b02e123
+        group: PROD_GROUP
+      #配置中心
+      config:
+        refresh-enabled: true
+        server-addr: ${spring.cloud.nacos.discovery.server-addr}
+        group: ${spring.cloud.nacos.discovery.group}
+        file-extension: yaml
+        namespace: ${spring.cloud.nacos.discovery.namespace}
+        username: ${spring.cloud.nacos.discovery.username}
+        password: ${spring.cloud.nacos.discovery.password}

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.permission.UserMapper">
+    <select id="page" resultType="com.yq.ms.entity.permission.dto.UserDto" parameterType="com.yq.ms.entity.permission.vo.UserVo">
+        SELECT
+            u.*,r.`name` roleName,r.id roleId
+        FROM
+            t_user u
+                LEFT JOIN t_user_role tur ON tur.user_id = u.id AND tur.is_delete =0
+                LEFT JOIN t_role r ON r.id=tur.role_id AND r.is_delete =0
+        <where>
+            u.is_delete=0
+            <if test="u.state!=null ">
+                AND u.state=#{u.state}
+            </if>
+            <if test="u.like!=null and u.like!=''">
+                AND u.username LIKE concat("%",#{u.like},"%")
+            </if>
+            <if test="u.roleId!=null ">
+                AND r.id=#{u.roleId}
+            </if>
+            <if test="u.phone !=null ">
+                AND u.phone  LIKE concat("%",#{u.phone},"%")
+            </if>
+            <if test="u.types!=null and u.types.size()>0">
+                AND u.type IN
+                <foreach collection='u.types' item='id' open='(' separator=',' close=')'>
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY u.id DESC
+    </select>
+
+    <select id="pageJudge" resultType="com.yq.ms.entity.permission.dto.UserDto" parameterType="com.yq.ms.entity.permission.vo.UserVo">
+        SELECT
+        u.*,r.`name` roleName,r.id roleId,
+        (SELECT COUNT(id) FROM t_jw_semester_course_user WHERE is_delete=0 AND user_id=u.id  AND state IN (1,2)) bmkcs,
+        (SELECT COUNT(id) FROM t_jw_semester_course_user WHERE is_delete=0 AND user_id=u.id  AND state =2) cxkcs
+        FROM
+        t_user u
+        LEFT JOIN t_user_role tur ON tur.user_id = u.id AND tur.is_delete =0
+        LEFT JOIN t_role r ON r.id=tur.role_id AND r.is_delete =0
+        <where>
+            u.is_delete=0
+            <if test="u.state!=null ">
+                AND u.state=#{u.state}
+            </if>
+            <if test="u.like!=null and u.like!=''">
+                AND u.username LIKE concat("%",#{u.like},"%")
+            </if>
+            <if test="u.roleId!=null ">
+                AND r.id=#{u.roleId}
+            </if>
+            <if test="u.phone !=null and u.phone !=''">
+                AND u.phone  LIKE concat("%",#{u.phone},"%")
+            </if>
+            <if test="u.types!=null and u.types.size()>0">
+                AND u.type IN
+                <foreach collection='u.types' item='id' open='(' separator=',' close=')'>
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY u.id DESC
+    </select>
+    <select id="byCompanyId" resultType="java.lang.Long">
+        SELECT
+        id
+        FROM
+        t_user
+        WHERE is_delete = 0 AND company_id = #{id}
+    </select>
+    <select id="cxzxIds" resultType="java.lang.Long">
+        SELECT
+            u.id
+        FROM
+            t_user u
+                LEFT JOIN t_company_message cm ON cm.id = u.company_id
+
+        WHERE
+            u.is_delete = 0  AND cm.is_delete = 0
+          AND cm.company_type_id =1
+    </select>
+
+</mapper>

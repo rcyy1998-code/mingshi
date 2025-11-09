@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.commodity.CommodityGwcMapper">
+
+    <select id="page" parameterType="com.yq.ms.vo.CommodityInformationVo" resultType="com.yq.ms.entity.commodity.CommodityInformation">
+        SELECT
+        ci.*,o.`name` organization_name ,ct.`name` type_name,dl.`name` dl_name,zy.`name` zy_name,dl.id dl_id,zy.id zy_id
+        FROM
+        t_commodity_gwc gwc
+        LEFT JOIN t_commodity_information ci ON ci.id=gwc.commodity_id
+        LEFT JOIN t_organization o ON o.id=ci.organization_id
+        LEFT JOIN t_commodity_type ct ON ct.id=ci.type_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ct.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ct.zy_id
+
+        WHERE ci.is_delete=0
+        <if test="v.organizationId!=null">
+            AND ci.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.type!=null">
+            AND ci.type=#{v.type}
+        </if>
+        <if test="v.typeId!=null">
+            AND ci.type_id=#{v.typeId}
+        </if>
+        <if test="v.dlId!=null">
+            AND ct.dl_id=#{v.dlId}
+        </if>
+        <if test="v.zyId!=null">
+            AND ct.zy_id=#{v.zyId}
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND ci.`name` LIKE '%' #{v.like} '%'
+        </if>
+
+        <if test="v.auditState!=null">
+            AND ci.audit_state=#{v.auditState}
+        </if>
+        <if test="v.auditState==null">
+            AND ci.audit_state=1
+        </if>
+        <if test="v.zsdx!=null">
+            AND ci.zsdx in (0,#{v.zsdx})
+        </if>
+        <if test="v.userId==null">
+            AND gwc.user_id=#{v.userId}
+        </if>
+        order by ci.px ASC
+    </select>
+</mapper>

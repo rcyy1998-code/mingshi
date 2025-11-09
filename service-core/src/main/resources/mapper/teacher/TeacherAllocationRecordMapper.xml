@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.teacher.TeacherAllocationRecordMapper">
+
+    <select id="page" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherAllocationRecordVo">
+
+        SELECT tar.id,ti.xxz,ti.`name`,ti.phone,o.`name` organization_name,tar.audit_state  ,u.nickname  audit_user_name,tar.audit_time,
+        tar.begin_time,tar.over_time,tar.teacher_type type,tar.create_time,tar.teacher_id,o.principal_phone organization_phone,tar.sqly
+        FROM t_teacher_allocation_record tar
+        LEFT JOIN t_organization o ON o.id=tar.organization_id
+        LEFT JOIN t_teacher_information ti ON ti.id=tar.teacher_id
+        LEFT JOIN t_user u ON u.id=tar.audit_user_id
+
+        WHERE  tar.is_delete=0
+        <if test="v.type!=null">
+            and tar.type=#{v.type}
+        </if>
+        <if test="v.organizationId!=null">
+           and tar.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.auditState!=null">
+            and tar.audit_state=#{v.auditState}
+        </if>
+        <if test="v.teacherType!=null">
+            and tar.teacher_type=#{v.teacherType}
+        </if>
+
+        <if test="v.name!=null and v.name!=''">
+            and ti.name  like '%' #{v.name} '%'
+        </if>
+
+        <if test="v.teacherId!=null">
+            AND tar.teacher_id=#{v.teacherId}
+        </if>
+    </select>
+</mapper>

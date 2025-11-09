@@ -1,0 +1,47 @@
+[
+    {
+        "organizationId": "-1",
+        "organizationName": "名师阵地",
+        "classroomName": "测试专用教室",
+        "classroomId": "1834162927332569090",
+        "list": [
+            {
+                "date": "2024-09-23",
+                "list": [
+                    {
+                        "id": "1838116474781347842",
+                        "createTime": "2024-09-23 15:21:33",
+                        "updateTime": "2024-09-23 15:21:33",
+                        "isDelete": 0,
+                        "createUserId": null,
+                        "semesterId": "1836993594496561153",
+                        "organizationId": "-1",
+                        "classroomId": "1834162927332569090",
+                        "weeklyDayId": "1834162927357734913",
+                        "sksjNumber": 1,
+                        "skkssj": "14:00",
+                        "skkssjStr": null,
+                        "skjssj": "14:40",
+                        "skjssjStr": null,
+                        "sksc": 40,
+                        "jgxxsj": 15,
+                        "courseId": "1834164822851792897",
+                        "courseName": "启蒙民族舞蹈",
+                        "teacherId": "1833761235730518017",
+                        "teacherName": "易老师",
+                        "rq": "2024-09-23",
+                        "year": 2024,
+                        "month": 9,
+                        "day": 23,
+                        "dqkc": 1,
+                        "djz": null,
+                        "type": null,
+                        "timetableId": null,
+                        "qdId": null
+                    }
+                ],
+                "zhouji": 1
+            }
+        ]
+    }
+]

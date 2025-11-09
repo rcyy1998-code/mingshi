@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterCourseBkMapper">
+
+    <select id="cxbkkc" parameterType="com.yq.ms.entity.jw.JwSemesterCourseBk" resultType="com.yq.ms.dto.CxbkkcDto">
+        SELECT
+        jsct.id,
+        js.`name` semester_name,
+        o.`name` organization_name,
+        jc.`name` course_name,
+        js.id semester_id,
+        o.id organization_id,
+        jc.id course_id,
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name,
+        (
+        SELECT
+        COUNT( c.n )
+        FROM
+        (
+        SELECT
+        COUNT(*) n
+        FROM
+        t_jw_semester_course_user_qj qj1
+        LEFT JOIN t_jw_semester_course_timetable jsct1 ON jsct1.id = qj1.timetable_id
+        WHERE
+        jsct.semester_id = jsct1.semester_id
+        AND jsct.organization_id = jsct1.organization_id
+        AND jsct.course_id = jsct1.course_id
+        GROUP BY
+        jsct1.semester_id,
+        jsct1.organization_id,
+        jsct1.course_id,
+        qj1.student_id
+        ) c
+        ) bkrs ,
+        (
+        SELECT
+        MAX( c.n )
+        FROM
+        (
+        SELECT
+        COUNT(*) n
+        FROM
+        t_jw_semester_course_user_qj qj1
+        LEFT JOIN t_jw_semester_course_timetable jsct1 ON jsct1.id = qj1.timetable_id
+        WHERE
+        jsct.semester_id = jsct1.semester_id
+        AND jsct.organization_id = jsct1.organization_id
+        AND jsct.course_id = jsct1.course_id
+        GROUP BY
+        jsct1.semester_id,
+        jsct1.organization_id,
+        jsct1.course_id,
+        qj1.student_id
+        ) c
+        ) zdkc
+        FROM
+        t_jw_semester_course_user_qj qj
+        LEFT JOIN t_jw_semester_course_timetable jsct ON jsct.id = qj.timetable_id
+        LEFT JOIN t_jw_semester js ON js.id = jsct.semester_id
+        LEFT JOIN t_organization o ON o.id = jsct.organization_id
+        LEFT JOIN t_jw_course jc ON jc.id = jsct.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id = jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id = jc.bx_id
+        WHERE
+        qj.is_delete = 0
+        AND jsct.is_delete = 0
+        AND jsct.semester_id = #{v.semesterId}
+        GROUP BY
+        jsct.semester_id,
+        jsct.organization_id,
+        jsct.course_id
+    </select>
+    <select id="cxbkkc1" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*) n
+        FROM
+        t_jw_semester_course_user_qj qj1
+        LEFT JOIN t_jw_semester_course_timetable jsct1 ON jsct1.id = qj1.timetable_id
+        WHERE
+        jsct1.semester_id = #{semesterId}
+        AND jsct1.organization_id = #{organizationId}
+        AND jsct1.course_id = #{courseId}
+        GROUP BY
+        jsct1.semester_id,
+        jsct1.organization_id,
+        jsct1.course_id,
+        qj1.student_id
+    </select>
+    <select id="cxbkkc2" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*) n
+        FROM
+        t_jw_semester_course_user_qj qj1
+        LEFT JOIN t_jw_semester_course_timetable jsct1 ON jsct1.id = qj1.timetable_id
+        WHERE
+        jsct1.semester_id = #{semesterId}
+        AND jsct1.organization_id = #{organizationId}
+        AND jsct1.course_id = #{courseId}
+        GROUP BY
+        jsct1.semester_id,
+        jsct1.organization_id,
+        jsct1.course_id,
+        qj1.student_id
+    </select>
+    <select id="cxbkjg" parameterType="com.yq.ms.entity.jw.JwSemesterCourseBk" resultType="com.yq.ms.dto.CxbkkcDto">
+        SELECT
+        o.id,
+        o.`name` organization_name
+        FROM
+        t_jw_semester_course_user_qj qj
+        LEFT JOIN t_jw_semester_course_timetable jsct ON jsct.id = qj.timetable_id
+        LEFT JOIN t_organization o ON o.id = jsct.organization_id
+        WHERE
+        qj.is_delete = 0
+        AND jsct.is_delete = 0
+        AND jsct.semester_id = #{v.semesterId}
+        GROUP BY
+        o.id
+    </select>
+
+    <select id="cxbkjg" parameterType="com.yq.ms.entity.jw.JwSemesterCourseBk" resultType="com.yq.ms.dto.CxbkkcDto">
+        SELECT
+        jsct.semester_id,jsct.organization_id,jsct.course_id,jscu.student_id
+        FROM
+        t_jw_semester_course_user_qj jscu
+        LEFT JOIN t_jw_semester_course_timetable jsct ON jsct.id=jscu.timetable_id
+        WHERE jscu.is_delete=0 AND jsct.is_delete=0 AND jsct.semester_id= #{v.semesterId}
+    </select>
+    <select id="cxqrbkkc" resultType="com.yq.ms.entity.jw.JwSemesterCourseBk" parameterType="com.yq.ms.entity.jw.JwSemesterCourseBk">
+        SELECT
+        jc.id,jc.`name`  course_name,bk.zdkc,COUNT(jscc.id) ypksl
+        FROM
+        t_jw_semester_course_bk bk
+        LEFT JOIN t_jw_course jc ON bk.course_id=jc.id
+        LEFT JOIN t_jw_semester_classroom_course jscc ON (jscc.semester_id=bk.xxq_id AND jscc.organization_id=bk.organization_id AND jscc.course_id=bk.course_id)
+
+        WHERE bk.is_delete=0 AND bk.state=1 AND bk.xxq_id=#{v.semesterId} AND bk.organization_id=#{v.organizationId}
+
+        GROUP BY bk.semester_id,bk.organization_id,bk.course_id
+    </select>
+
+    <select id="cxxybkxq" resultType="com.yq.ms.entity.jw.JwSemester">
+        SELECT
+        js.*
+        FROM
+        t_jw_semester_course_bk bk
+        LEFT JOIN t_jw_semester js ON js.id=bk.xxq_id
+        WHERE bk.is_delete=0 and js.organization_id=#{id}
+        GROUP BY js.id
+
+    </select>
+</mapper>

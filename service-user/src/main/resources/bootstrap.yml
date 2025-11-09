@@ -1,0 +1,11 @@
+spring:
+  profiles:
+    active: dev #prod  dev
+  application:
+    name: service-user
+server:
+  port: 10302
+ribbon:
+  eager-load:
+    enabled: true # 开启饥饿加载
+    clients: service-user,service-manage,service-route # 指定对 userservice 这个服务饥饿加载

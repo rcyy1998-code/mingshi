@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.order.OrderNegotiationRecordMapper">
+
+    <select id="all" resultType="com.yq.ms.entity.order.OrderNegotiationRecord">
+        SELECT
+        onr.*,org.`name` organization_name ,
+        org.img organization_img ,
+        u.wechat_name user_name ,u.wechat_head_portrait user_img
+        FROM
+        t_order_negotiation_record onr
+        LEFT JOIN t_order o ON o.id=onr.order_id
+        LEFT JOIN t_organization org ON org.id=o.organization_id
+        LEFT JOIN t_user u ON u.id=o.user_id
+        WHERE onr.is_delete=0 AND onr.order_id=#{orderId}
+        ORDER BY id DESC
+    </select>
+</mapper>

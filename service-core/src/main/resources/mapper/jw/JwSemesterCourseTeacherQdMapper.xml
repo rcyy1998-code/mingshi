@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterCourseTeacherQdMapper">
+    <select id="kqjs" resultType="com.yq.ms.entity.contestAndactivity.model.KQTeacherToStudent">
+        select tjsct.dqkc `time`,(tjsc.zkc-tjsc.cckc-tjsct.dqkc) elseTime,tjsctqd.type,tti.name,tjs.name semesterName,
+               tjsctqd.create_time,tjc.name kcName,
+        (select spe.name from t_jw_speciality spe  where spe.id = tjc.dl_id) dlName,
+        (select spe.name from t_jw_speciality spe  where spe.id = tjc.zy_id) zyName,
+        (select spe.name from t_jw_speciality spe  where spe.id = tjc.bx_id) bxName
+        from t_jw_semester_course_teacher_qd tjsctqd
+        left  join t_jw_semester_course_timetable tjsct on tjsctqd.timetable_id = tjsct.id
+        left join t_jw_semester_course_user jscu ON jscu.semester_id=tjsct.semester_id AND jscu.organization_id=tjsct.organization_id AND jscu.course_id=tjsct.course_id
+        left join t_jw_semester_course tjsc on tjsct.course_id = tjsc.course_id
+        left join  t_jw_course tjc on  tjsct.course_id = tjc.id
+        left join t_teacher_information tti on tjsctqd.teacher_id = tti.id
+        left join t_jw_semester tjs on tjsct.semester_id = tjs.id
+        WHERE jscu.is_delete=0 AND jscu.state=1  and tjsct.semester_id = #{model.semesterId}
+        and tjsct.course_id = #{model.courseId}  and  tjsct.rq &lt; #{model.nowDate}
+    </select>
+
+    <select id="kqxy" resultType="com.yq.ms.entity.contestAndactivity.model.KQTeacherToStudent">
+        select tjsct.dqkc `time`,(tjsc.zkc-tjsc.cckc-tjsct.dqkc) elseTime,tjsctqd.type,tjs.name semesterName,
+               tjsctqd.create_time,tjc.name kcName,tti.username name,
+               (select spe.name from t_jw_speciality spe  where spe.id = tjc.dl_id) dlName,
+               (select spe.name from t_jw_speciality spe  where spe.id = tjc.zy_id) zyName,
+               (select spe.name from t_jw_speciality spe  where spe.id = tjc.bx_id) bxName
+        from t_jw_semester_course_user_qd tjsctqd
+                 left  join t_jw_semester_course_timetable tjsct on tjsctqd.timetable_id = tjsct.id
+                 left join t_jw_semester_course_user jscu ON jscu.semester_id=tjsct.semester_id AND jscu.organization_id=tjsct.organization_id AND jscu.course_id=tjsct.course_id
+                 left join t_jw_semester_course tjsc on tjsct.course_id = tjsc.course_id
+                 left join  t_jw_course tjc on  tjsct.course_id = tjc.id
+                 left join t_student tti on tjsctqd.student_id = tti.id
+                 left join t_jw_semester tjs on tjsct.semester_id = tjs.id
+        WHERE jscu.is_delete=0 AND jscu.state=1  and tjsct.semester_id = #{model.semesterId}
+          and tjsct.course_id = #{model.courseId}  and  tjsct.rq &lt; #{model.nowDate}
+
+    </select>
+
+    <select id="qqxy" resultType="com.yq.ms.entity.contestAndactivity.model.KQTeacherToStudent" >
+        SELECT
+            jsct.dqkc `time`,(jsc.zkc-jsc.cckc-jsct.dqkc) elseTime,tjsctqd.type,tjs.name semesterName,
+            tjsctqd.create_time,tjc.name kcName,tti.username name,
+            (select spe.name from t_jw_speciality spe  where spe.id = tjc.dl_id) dlName,
+            (select spe.name from t_jw_speciality spe  where spe.id = tjc.zy_id) zyName,
+            (select spe.name from t_jw_speciality spe  where spe.id = tjc.bx_id) bxName
+        FROM
+            t_jw_semester_course_user jscu
+                LEFT JOIN t_jw_semester_course_timetable jsct ON jscu.semester_id=jsct.semester_id AND jscu.organization_id=jsct.organization_id AND jscu.course_id=jsct.course_id
+                LEFT JOIN t_jw_semester_course_user_qd tjsctqd ON tjsctqd.timetable_id=jsct.id
+                LEFT JOIN t_jw_semester_course_user_qj qj ON qj.timetable_id=jsct.id
+                LEFT JOIN t_student tti ON tti.id=jscu.student_id
+                LEFT JOIN t_jw_semester_course jsc ON jsc.semester_id=jsct.semester_id AND jsc.organization_id=jsct.organization_id AND jsc.course_id=jsct.course_id
+                left join t_jw_semester tjs on jsct.semester_id = tjs.id
+                left join  t_jw_course tjc on  jsct.course_id = tjc.id
+            WHERE jscu.is_delete=0 AND jscu.state=1 AND jsct.id=#{id}
+              and tjsct.semester_id = #{model.semesterId}
+              and tjsct.course_id = #{model.courseId}  and  tjsct.rq &lt; #{model.nowDate}
+              AND ISNULL(tjsctqd.id) AND ISNULL(qj.id)
+    </select>
+
+    <select id="qqjs" resultType="com.yq.ms.entity.contestAndactivity.model.KQTeacherToStudent" >
+        SELECT
+            jsct.dqkc `time`,(jsc.zkc-jsc.cckc-jsct.dqkc) elseTime,tjsctqd.type,tjs.name semesterName,
+            tjsctqd.create_time,tjc.name kcName,tti.username name,
+            (select spe.name from t_jw_speciality spe  where spe.id = tjc.dl_id) dlName,
+            (select spe.name from t_jw_speciality spe  where spe.id = tjc.zy_id) zyName,
+            (select spe.name from t_jw_speciality spe  where spe.id = tjc.bx_id) bxName
+        FROM
+            t_jw_semester_course_user jscu
+                LEFT JOIN t_jw_semester_course_timetable jsct ON jscu.semester_id=jsct.semester_id AND jscu.organization_id=jsct.organization_id AND jscu.course_id=jsct.course_id
+                LEFT JOIN t_jw_semester_course_teacher_qd tjsctqd ON tjsctqd.timetable_id=jsct.id
+                LEFT JOIN t_student s ON s.id=jscu.student_id
+                 LEFT JOIN t_jw_semester_course jsc ON jsc.semester_id=jsct.semester_id AND jsc.organization_id=jsct.organization_id AND jsc.course_id=jsct.course_id
+                left join t_jw_semester tjs on jsct.semester_id = tjs.id
+                left join  t_jw_course tjc on  jsct.course_id = tjc.id
+                left join t_teacher_information tti on tjsctqd.teacher_id = tti.id
+        WHERE jscu.is_delete=0 AND jscu.state=1
+          and tjsct.semester_id = #{model.semesterId}
+          and tjsct.course_id = #{model.courseId}  and  tjsct.rq &lt; #{model.nowDate}
+          AND jsct.id=#{id} AND ISNULL(tjsctqd.id)
+    </select>
+
+    <select id="page" resultType="com.yq.ms.dto.JwSemesterCourseTeacherQdDto">
+        SELECT
+        jsct.id,
+        js.`name` semester_name,
+        jc.`name` course_name,
+        js.id semester_id,
+        o.id organization_id,
+        jc.id course_id,
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name,
+        jsct.dqkc,
+        sc.zkc,
+        ti.phone
+        FROM
+        t_jw_semester_course_teacher_qd qd
+        LEFT JOIN t_jw_semester_course_timetable jsct ON qd.timetable_id = jsct.id
+        LEFT JOIN t_jw_semester js ON js.id = jsct.semester_id
+        LEFT JOIN t_organization o ON o.id = jsct.organization_id
+        LEFT JOIN t_jw_course jc ON jc.id = jsct.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id = jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id = jc.bx_id
+        LEFT JOIN t_jw_semester_course sc ON sc.semester_id=jsct.semester_id AND sc.organization_id=jsct.organization_id AND sc.course_id=jsct.course_id
+        LEFT JOIN t_teacher_information ti ON ti.id=qd.teacher_id
+
+        WHERE qd.teacher_id=#{v.id}
+        <if test="v.like!=null and v.like!=''">
+           and js.name like '%' #{v.like} '%'
+        </if>
+    </select>
+    <select id="pageXy" resultType="com.yq.ms.dto.JwSemesterCourseTeacherQdDto">
+        SELECT
+        jsct.id,jsct.dqkc,qd.id qd_id
+        FROM
+        t_jw_semester_course_timetable jsct
+        LEFT JOIN t_jw_semester_course_user_qd qd ON qd.timetable_id=jsct.id AND qd.user_id=#{v.userId}
+
+        WHERE jsct.semester_id=#{v.semesterId} AND jsct.organization_id=#{v.organizationId} AND jsct.course_id=#{v.courseId}
+
+        ORDER BY dqkc
+    </select>
+</mapper>

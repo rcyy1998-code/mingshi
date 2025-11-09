@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.FractionMapper">
+        <select id="pages" resultType="com.yq.ms.entity.contestAndactivity.Fraction">
+            SELECT tat.attendance_number,tf.*,tsr.stu_name,tsr.stu_id,tsr.img  FROM  t_fraction tf
+            LEFT JOIN t_student_registration tsr ON  tsr.id = tf.contest_form_id
+            LEFT JOIN t_judges tju on tju.contest_extend_id = tf.contest_extend_id
+            left join t_attendance tat on  tf.contest_form_id = tat.content_form_id
+            where tf.is_delete = 0
+            and  tat.is_delete = 0  and tju.is_delete = 0
+              and tf.times = #{vo.type} and tf.user_id = #{vo.createUserId}
+            and tat.contest_extend_id = #{vo.contestExtendId}
+              and tf.contest_extend_id = #{vo.contestExtendId}
+              and tju.scoring_method_begin &lt;= #{date}
+              and tju.scoring_method_over &gt;= #{date}
+
+
+            <if test="vo.registrationGroupId !=null ">
+                and tf.registration_group_id =#{vo.registrationGroupId}
+            </if>
+
+            <if test="vo.registrationGroupTypeId !=null ">
+                and tf.registration_group_type_id =#{vo.registrationGroupTypeId}
+            </if>
+
+            <if test="vo.like !=null  and vo.like !='' ">
+                and tsr.stu_name like CONCAT('%', #{vo.like}, '%')
+            </if>
+
+        </select>
+
+    <select id="pagesList" resultType="com.yq.ms.entity.contestAndactivity.Judges">
+        SELECT tju.*,ter.entry_type roomEntryType FROM t_judges tju
+        left JOIN t_examination_room ter ON tju.id = ter.judges_set_id
+        WHERE ter.judge_id LIKE CONCAT('%', #{id}, '%') and tju.is_delete = 0   and ter.is_delete = 0
+          and tju.scoring_method_begin &lt;= #{date}
+          and tju.scoring_method_over &gt;= #{date}
+    </select>
+
+
+    <select id="detail" resultType="com.yq.ms.entity.contestAndactivity.model.AttendanceModel">
+        SELECT  ton.contest_type,tsr.entry_type,ta.*,ton.contest_name,tju.scoring_method_id judgeTypeId,tor.name positionName,
+               ton.contest_type,tsr.entry_type,trcp.point_name,tma.formula,ter.room_name,tju.scoring_method_time,tju.scoring_method_begin,tju.scoring_method_over
+        FROM t_attendance ta
+                 LEFT JOIN t_student_registration tsr ON ta.content_form_id = tsr.id
+                 LEFT JOIN t_judges tju ON ta.contest_extend_id = tju.contest_extend_id
+                 LEFT JOIN t_examination_room ter ON ta.room_id = ter.id
+                 LEFT JOIN t_registration_competition_point trcp ON trcp.id = ta.contest_extend_id
+                 LEFT JOIN t_contest ton ON ton.id = trcp.contest_id
+                left join t_organization tor on ton.create_user_id = tor.id
+                 LEFT JOIN t_mathes tma ON tju.scoring_method_id = tma.id
+        where ta.is_delete = 0 and tju.is_delete = 0 and ta.id = #{id}
+    </select>
+
+    <select id="pageToManage" resultType="com.yq.ms.entity.contestAndactivity.model.AttendanceModel">
+        SELECT ta.*,ter.room_name,tsr.stu_name userName,tsr.phone,tms.formula judgeTypeName,tsr.id contestFormId,
+        tju.scoring_method_id judgeTypeId
+        FROM t_attendance  ta
+        LEFT JOIN t_student_registration tsr  on ta.content_form_id = tsr.id
+        LEFT JOIN t_examination_room ter ON ta.room_id = ter.id
+        LEFT JOIN t_judges tju ON tju.contest_extend_id = ta.contest_extend_id
+        left join t_mathes tms on tms.id = tju.scoring_method_id
+        where ta.is_delete = 0 and tju.is_delete = 0 and ta.contest_extend_id = #{model.id}
+        <if test="model.userName !=null  and model.userName !='' ">
+            and tsr.stu_name like CONCAT('%', #{model.userName}, '%')
+        </if>
+        <if test="model.phone !=null  and model.phone !='' ">
+            and tsr.phone like CONCAT('%', #{model.phone}, '%')
+        </if>
+        <if test="model.idCard !=null  and model.idCard !='' ">
+            and tsr.id_card like CONCAT('%', #{model.idCard}, '%')
+        </if>
+
+        <if test="model.type !=null ">
+            and tsr.entry_type = #{model.type}
+        </if>
+
+        <if test="model.registrationGroupId !=null ">
+            and tsr.registration_group_id = #{model.registrationGroupId}
+        </if>
+        <if test="model.registrationGroupTypeId !=null ">
+            and tsr.registration_group_type_id = #{model.registrationGroupTypeId}
+        </if>
+    </select>
+
+
+</mapper>

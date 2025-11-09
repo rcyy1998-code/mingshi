@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.order.OrderMapper">
+
+    <sql id="ddxx">
+        SELECT
+        o.id,ci.`name` ,ci.img,cs.`name` specifications_name,od.number,od.original_price ,od.current_price,ci.is_video,
+        o.zfsj_time,o.wl_name,o.wl_number,o.pay_type,o.consignee_name,o.consignee_phone,
+        o.consignee_address,o.consignee_house_number,o.pay_state,o.order_state,o.create_time,s.username student_name,
+        o.postage_money,o.pay_cash,od.yxts,od.yjfs,od.lqdz,od.thansz,od.gl_id,
+        o.sh_type
+        FROM
+        t_order o
+        LEFT JOIN t_order_details od ON od.order_id=o.id
+        LEFT JOIN t_commodity_information ci ON ci.id=od.gl_id
+        LEFT JOIN t_commodity_specifications cs ON cs.id=od.specifications_id
+        LEFT JOIN t_student s ON s.id=od.student_id
+    </sql>
+    <sql id="ddxxht">
+        SELECT
+        o.id,ci.`name` ,ci.img,cs.`name` specifications_name,od.number,od.original_price ,od.current_price,ci.is_video,
+        od.postage_money,o.zfsj_time,o.wl_name,o.wl_number,o.pay_type,o.consignee_name,o.consignee_phone,
+        o.consignee_address,o.consignee_house_number,o.pay_state,o.type cateType,ct.id typeId,
+        ct.`name` type_name,js1.`name` dl_name ,js2.`name` zy_name,
+        IF(ct.type=1,'考级商品',IF(ct.type=2,'教辅商品','其他商品')) spfl,
+        u.wechat_name user_name ,u.phone user_phone,s.username student_name,order_state,o.pay_cash,o.create_time,
+        s.id_card student_sfz,org.`name` organization_name,od.yxts,od.yjfs,od.lqdz
+        FROM
+        t_order o
+        LEFT JOIN t_order_details od ON od.order_id=o.id
+        LEFT JOIN t_commodity_information ci ON ci.id=od.gl_id
+        LEFT JOIN t_commodity_specifications cs ON cs.id=od.specifications_id
+        LEFT JOIN t_commodity_type ct ON ct.id=ci.type_id
+        LEFT JOIN t_jw_speciality js1 ON js1.id=ci.dl_id
+        LEFT JOIN t_jw_speciality js2 ON js2.id=ci.zy_id
+        LEFT JOIN t_user u ON u.id=o.user_id
+        LEFT JOIN t_student s ON s.id=od.student_id
+        LEFT JOIN t_organization org ON org.id=ci.organization_id
+    </sql>
+    <select id="pageSp" parameterType="com.yq.ms.vo.OrderPageVo" resultType="com.yq.ms.dto.OrderDto">
+        <include refid="ddxx"></include>
+        WHERE
+        o.is_delete =0
+        <if test="v.type!=null">
+            AND o.type=#{v.type}
+        </if>
+        <if test="v.payState!=null">
+            AND o.pay_state=#{v.payState}
+        </if>
+        <if test="v.sfwc!=null">
+            AND o.sfwc=#{v.sfwc}
+        </if>
+        <if test="v.sxsjTime!=null">
+            AND o.sxsj_time &lt; #{v.sxsjTime}
+        </if>
+        <if test="v.yhkj!=null">
+            AND o.yhkj = #{v.yhkj}
+        </if>
+        <if test="v.sqshz!=null">
+            AND o.sqshz = #{v.sqshz}
+        </if>
+        <if test="v.shType!=null">
+            AND o.sh_type = #{v.shType}
+        </if>
+        <if test="v.userId!=null">
+            AND o.user_id = #{v.userId}
+        </if>
+
+        order by o.id desc
+    </select>
+    <select id="pageSpUser" parameterType="com.yq.ms.vo.OrderPageVo" resultType="com.yq.ms.dto.OrderDto">
+        <include refid="ddxx"></include>
+        WHERE
+        o.is_delete =0
+        <if test="v.type!=null">
+            AND o.type=#{v.type}
+        </if>
+        <if test="v.zcsp!=null">
+            AND o.type in(3,4,5)
+        </if>
+        <if test="v.payState!=null">
+            AND o.pay_state=#{v.payState}
+        </if>
+        <if test="v.sfwc!=null">
+            AND o.sfwc=#{v.sfwc}
+        </if>
+        <if test="v.sxsjTime!=null">
+            AND o.sxsj_time &lt; #{v.sxsjTime}
+        </if>
+        <if test="v.yhkj!=null">
+            AND o.yhkj = #{v.yhkj}
+        </if>
+        <if test="v.sqshz!=null">
+            AND o.sqshz = #{v.sqshz}
+        </if>
+        <if test="v.shType!=null">
+            AND o.sh_type = #{v.shType}
+        </if>
+        <if test="v.userId!=null">
+            AND o.zdjs_id = #{v.userId}
+        </if>
+
+        <if test="v.kssj!=null">
+            AND o.create_time > #{v.kssj}
+        </if>
+        <if test="v.jssj!=null">
+            AND o.create_time &lt; #{v.jssj}
+        </if>
+        <if test="v.organizationId!=null">
+            AND o.organization_id = #{v.organizationId}
+        </if>
+        order by o.id desc
+    </select>
+    <select id="pageSpHt" parameterType="com.yq.ms.vo.OrderPageVo" resultType="com.yq.ms.dto.OrderDto">
+        <include refid="ddxxht"></include>
+        WHERE
+        o.is_delete =0 and o.pay_state=1
+        <if test="v.glId!=null">
+            and od.gl_id=#{v.glId}
+        </if>
+        <if test="v.type!=null">
+            and o.type=#{v.type}
+        </if>
+        <if test="v.scdd!=null">
+            and o.type in (3,4,5)
+        </if>
+        <if test="v.userName!=null and v.userName!=''">
+            AND u.wechat_name like '%' #{v.userName} '%'
+        </if>
+        <if test="v.userPhone!=null and v.userPhone!=''">
+            AND u.phone like '%' #{v.userPhone} '%'
+        </if>
+        <if test="v.phone!=null and v.phone!=''">
+            AND u.phone like '%' #{v.phone} '%'
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND s.username like '%' #{v.like} '%'
+        </if>
+        <if test="v.organizationId!=null">
+            AND org.id=#{v.organizationId}
+        </if>
+
+        <if test="v.payState!=null">
+            AND o.pay_type=#{v.payState}
+        </if>
+
+        <if test="v.spmc!=null and v.spmc!=''">
+            AND ci.`name` like '%' #{v.spmc} '%'
+        </if>
+
+        <if test="v.orderState!=null">
+            AND o.order_state=#{v.orderState}
+        </if>
+        order by o.id desc
+
+    </select>
+    <select id="getSp" resultType="com.yq.ms.dto.OrderDto">
+        <include refid="ddxx"></include>
+        WHERE
+        o.is_delete =0 and o.id=#{id}
+        order by o.id desc
+
+    </select>
+    <select id="getSpHt" resultType="com.yq.ms.dto.OrderDto">
+        <include refid="ddxxht"></include>
+        WHERE
+        o.is_delete =0 and o.id=#{id}
+
+        order by o.id desc
+
+    </select>
+    <select id="getSpByOrderCode" resultType="com.yq.ms.dto.OrderDto">
+        <include refid="ddxx"></include>
+        WHERE
+        o.is_delete =0 and o.order_code=#{orderCode}
+
+        order by o.id desc
+    </select>
+
+    <select id="spsum"  resultType="java.lang.Long">
+        SELECT SUM(pay_cash) FROM t_order
+
+        WHERE is_delete = 0 and  type = 3
+
+    </select>
+    <select id="spsum1"  resultType="java.lang.Double">
+        SELECT SUM(pay_cash) FROM
+
+            (SELECT tor.* FROM t_order tor
+                                   LEFT JOIN t_order_details tod on tod.order_id = tor.id
+                                   LEFT JOIN t_commodity_information ti ON tod.gl_id = ti.id
+                                   LEFT JOIN t_commodity_type tct ON ti.type_id = tct.id
+             WHERE tor.is_delete = 0
+                and tor.type = #{v.payment}
+               and  tct.dl_id = #{v.type} and  ti.type_id is not null
+                <if test="v.state!=null">
+                    AND tor.pay_state=1
+                </if>
+                 <if test="v.id!=null">
+                    AND ti.organization_id=#{v.id}
+                    </if>
+             UNION
+             SELECT tor.* FROM t_order tor
+                                   LEFT JOIN t_order_details tod on tod.order_id = tor.id
+                                   LEFT JOIN t_commodity_information ti ON tod.gl_id = ti.id
+             WHERE tor.is_delete = 0
+               and tor.type = #{v.payment}
+               and  ti.dl_id =#{v.type} and  ti.type_id is  null
+                <if test="v.state==1">
+                    AND tor.pay_state=1
+                </if>
+                <if test="v.id!=null">
+                    AND ti.organization_id=#{v.id}
+                </if>
+                )tt
+
+    </select>
+</mapper>

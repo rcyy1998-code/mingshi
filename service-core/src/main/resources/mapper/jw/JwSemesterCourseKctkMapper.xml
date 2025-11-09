@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterCourseKctkMapper">
+
+    <select id="page" resultType="com.yq.ms.entity.jw.JwSemesterCourseKctk" parameterType="com.yq.ms.vo.JwSemesterCourseKctkVo">
+        SELECT
+        kctk.id,kctk.create_time,
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name,
+        jc.`name` course_name,
+        js.`name` semester_name,
+        kctk.semester_id semester_id,
+        kctk.course_id,
+        ti.`name` teacher_name,
+        kctk.bmrs
+
+        FROM
+        t_jw_semester_course_kctk kctk
+        LEFT JOIN t_jw_course jc ON jc.id = kctk.course_id
+        LEFT JOIN t_teacher_information ti ON ti.id = kctk.teacher_id
+        LEFT JOIN t_jw_semester js ON js.id = kctk.semester_id
+        LEFT JOIN t_jw_speciality dl ON dl.id = jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id = jc.bx_id
+        WHERE
+        kctk.is_delete =0
+        <if test="v.dlId!=null">
+            AND jc.dl_id=#{v.dlId}
+        </if>
+        <if test="v.zyId!=null">
+            AND jc.zy_id=#{v.zyId}
+        </if>
+        <if test="v.semesterId!=null">
+            AND kctk.semester_id=#{v.semesterId}
+        </if>
+        <if test="v.organizationId!=null">
+            AND kctk.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND jc.`name` LIKE '%' #{v.like} '%'
+        </if>
+
+    </select>
+</mapper>

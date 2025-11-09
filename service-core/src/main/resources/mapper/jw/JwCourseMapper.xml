@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwCourseMapper">
+
+    <select id="page" resultType="com.yq.ms.entity.jw.JwCourse" parameterType="com.yq.ms.vo.JwCourseVo">
+
+        SELECT
+        jc.* ,o.`name` organization_name,dl.`name` dl_name,zy.`name` zy_name,bx.`name` bx_name
+        FROM
+        t_jw_course jc
+        LEFT JOIN t_organization o ON o.id=jc.organization_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id=jc.bx_id
+
+        WHERE jc.is_delete=0
+        <if test="v.dlId!=null">
+            AND jc.dl_id=#{v.dlId}
+        </if>
+        <if test="v.zyId!=null">
+            AND jc.zy_id=#{v.zyId}
+        </if>
+        <if test="v.bxId!=null">
+            AND jc.bx_id=#{v.bxId}
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND js.`name` like '%' #{v.like} '%'
+        </if>
+        <if test="v.organizationId!=null">
+            AND ( o.id=#{v.organizationId} or o.parent_id=#{v.organizationId})
+        </if>
+    </select>
+
+    <select id="get" resultType="com.yq.ms.entity.jw.JwCourse" parameterType="java.lang.Long">
+
+        SELECT
+        jc.* ,o.`name` organization_name,o.address organization_address,dl.`name` dl_name,zy.`name` zy_name,bx.`name` bx_name
+        FROM
+        t_jw_course jc
+        LEFT JOIN t_organization o ON o.id=jc.organization_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id=jc.bx_id
+
+        WHERE jc.is_delete=0
+        AND jc.id=#{id}
+    </select>
+
+    <select id="cxsclb" resultType="com.yq.ms.entity.jw.JwCourse">
+        SELECT
+        jc.*,
+        (
+        SELECT
+        COUNT( jscu.id )
+        FROM
+        t_jw_semester_course_user jscu
+        WHERE
+        jscu.organization_id = jsc.organization_id
+        AND jscu.semester_id = jsc.semester_id
+        AND jscu.course_id = jsc.course_id
+        ) bmrs,jsc.id jsc_id,bx.`name` bx_name
+        FROM
+        t_user_collect uc
+        LEFT JOIN t_jw_semester_classroom_course jsc ON jsc.id = uc.other_id
+        LEFT JOIN t_jw_course jc ON jc.id = jsc.course_id
+        LEFT JOIN t_jw_speciality bx ON bx.id=jc.bx_id
+        WHERE
+        uc.is_delete = 0
+        AND uc.type = 6
+        AND jc.id IS NOT NULL
+        AND uc.user_id = #{id}
+    </select>
+</mapper>

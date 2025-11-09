@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.basics.BasicsBannerMapper">
+
+    <select id="page" resultType="com.yq.ms.entity.basics.BasicsBanner" parameterType="com.yq.ms.vo.BasicsBannerVo">
+        SELECT
+        bb.*,o.`name` organization_name
+        FROM
+        t_basics_banner bb
+        LEFT JOIN t_organization o ON o.id=bb.organization_id
+
+        where bb.is_delete=0
+        <if test="v.name!=null and v.name!=''">
+            AND bb.`name` LIKE '%' #{v.name} '%'
+        </if>
+        <if test="v.wz!=null ">
+            AND bb.wz= #{v.wz}
+        </if>
+        <if test="v.organizationId!=null ">
+            AND bb.organization_id= #{v.organizationId}
+        </if>
+    </select>
+</mapper>

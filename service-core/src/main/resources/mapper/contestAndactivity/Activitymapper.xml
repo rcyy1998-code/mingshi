@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.ActivityMapper">
+    <select id="entryMessage" resultType="com.yq.ms.entity.contestAndactivity.StudentRegistration">
+        select tsr.*,tac.activity_name,tu.wechat_name nickname,tu.phone nickPhone,tor.name organName  from t_student_registration tsr
+        left join t_activity tac on tsr.activity_id = tac.id
+        left join t_user tu  on tsr.create_user_id = tu.id
+        left join t_organization tor on tac.position_id = tor.id
+        where tsr.is_delete = 0  and  tsr.activity_id = #{vo.id}
+        <if test="vo.userName !=null  and vo.userName !='' ">
+            and tsr.stu_name like CONCAT('%', #{vo.userName}, '%')
+        </if>
+        <if test="vo.phone !=null  and vo.phone !='' ">
+            and tsr.phone like CONCAT('%', #{vo.phone}, '%')
+        </if>
+        <if test="vo.examineType !=null">
+            and tsr.examine  = #{vo.examineType}
+        </if>
+        <if test="vo.feeType !=null">
+            and tsr.fee_type  = #{vo.feeType}
+        </if>
+        <if test="vo.feeExamine !=null">
+            and tsr.fee_examine  = #{vo.feeExamine}
+        </if>
+
+
+    </select>
+
+
+    <select id="myActivity" resultType="com.yq.ms.entity.contestAndactivity.Activity">
+        select ta.*,tor.name organName,tsr.stu_name,tsr.id contestFormId,tsr.examine studentExamine,tsr.phone stuPhone, tsr.id_card,
+               tsr.fee,tsr.fee_type,tsr.fee_examine,tsr.refund_type,tsr.refund_examine,tsr.refund_fee
+        from t_activity ta
+        left  join t_student_registration tsr on ta.id = tsr.activity_id
+        left join t_organization tor on ta.position_id = tor.id
+        where  ta.is_delete = 0 and tsr.is_delete = 0 and tor.is_delete = 0 and tsr.create_user_id = #{model.createUserId}
+        /*代付款*/
+        <if test="model.type ==1">
+            and tsr.fee_examine  = 0
+        </if>
+          /*报名中*/
+        <if test="model.type ==2">
+            and ta.entry_time_begin  &lt;= #{model.nowDate}  and ta.entry_time_over &gt;= #{model.nowDate}
+            and tsr.examine  = 0
+        </if>
+        /*开展中*/
+        <if test="model.type ==3">
+            and tsr.examine  = 1
+           and ((ta.activity_time_begin  &lt;= #{model.nowDate} and ta.activity_time_over  &gt;= #{model.nowDate})
+            or (ta.entry_time_begin  &lt;= #{model.nowDate}  and ta.entry_time_over &gt;= #{model.nowDate}))
+        </if>
+        /*待退费*/
+        <if test="model.type ==4">
+            and tsr.fee_examine  = 2
+        </if>
+        /*已结束*/
+        <if test="model.type ==5">
+            and (ta.activity_time_over  &lt; #{model.nowDate} or tsr.fee_examine = 3 or tsr.fee_examine = 5 or (tsr.examine  = 2
+                and (tsr.fee_examine  = 2 or tsr.fee_examine is null )))
+        </if>
+        <if test="model.stuId !=null">
+            and tsr.stu_id  = #{model.stuId}
+        </if>
+        <if test="model.organizationId !=null">
+            and ta.position_id  = #{model.organizationId}
+        </if>
+        order by tsr.create_time desc
+    </select>
+
+
+    <select id="entryMessageDetail" resultType="com.yq.ms.entity.contestAndactivity.StudentRegistration">
+        select tsr.*,tac.activity_name,tu.wechat_name nickname,tu.phone nickPhone,tor.name organName  from t_student_registration tsr
+        left join t_activity tac on tsr.activity_id = tac.id
+        left join t_user tu  on tsr.create_user_id = tu.id
+        left join t_organization tor on tac.position_id = tor.id
+        where tsr.is_delete = 0  and  tsr.id = #{formId}
+
+    </select>
+
+
+
+    <select id="activityEvery" resultType="java.lang.Integer">
+        SELECT  COUNT(str.activity_id)
+        FROM t_activity  ta
+                 LEFT JOIN t_student_registration str ON ta.id = str.activity_id
+        where ta.is_delete = 0 and str.activity_id = #{activityId}
+          and str.examine = 1 and   str.is_delete = 0
+          and str.create_time like CONCAT('%', #{date}, '%')
+          and (str.is_fee = 0 OR (str.is_fee = 1 and str.fee_examine = 1) )
+
+
+    </select>
+
+
+    <select id="activityEveryUser" resultType="com.yq.ms.entity.contestAndactivity.StudentRegistration">
+        SELECT str.*,ta.activity_name FROM t_student_registration str
+        LEFT JOIN t_activity ta ON str.activity_id = ta.id
+        where str.is_delete = 0 and str.activity_id = #{activityId}
+        and ta.is_delete = 0 and str.examine = 1
+        and str.create_time like CONCAT('%', #{date}, '%')
+        and (str.is_fee = 0 OR (str.is_fee = 1 and str.fee_examine = 1) )
+    </select>
+
+
+
+
+</mapper>

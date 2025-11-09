@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.EventDynamicsMapper">
+    <select id="selPage" resultType="com.yq.ms.entity.contestAndactivity.EventDynamics">
+        select te.*,tc.contest_name contestName,ton.name organName from  t_event_dynamics te
+        left  join  t_contest tc on  te.contest_id = tc.id
+        left  join  t_organization ton on  ton.id = te.organization_id
+        where te.is_delete = 0  and te.organization_id = #{organizationId}
+        <if test="contestName!=null  and contestName !='' ">
+            and tc.contest_name like CONCAT('%', #{contestName}, '%')
+        </if>
+        <if test="eventName !=null  and eventName !='' ">
+            and te.dynamic_name like CONCAT('%', #{eventName}, '%')
+        </if>
+        <if test="examineType !=null and examineType ==0 ">
+            and  te.examine = 0
+        </if>
+        <if test="examineType !=null and examineType !=0 ">
+            and   te.examine in (1,2)
+        </if>
+    </select>
+
+    <select id="detail" resultType="com.yq.ms.entity.contestAndactivity.EventDynamics">
+        select te.*,tc.contest_name contestName from  t_event_dynamics te
+        left  join  t_contest tc on  te.contest_id = tc.id
+            where te.dynamic_id = #{dynamicsId}
+    </select>
+
+
+    <select id="selUserPage" resultType="com.yq.ms.entity.contestAndactivity.EventDynamics">
+        select te.*,tc.contest_name contestName,ton.name organName from  t_event_dynamics te
+        left  join  t_contest tc on  te.contest_id = tc.id
+        left join t_organization ton on  ton.id = #{organizationId}
+        where te.is_delete = 0 and te.dynamic_type = #{dynamicType}  and te.examine = 1
+        <if test="contestName!=null  and contestName !='' ">
+            and tc.contest_name like CONCAT('%', #{contestName}, '%')
+        </if>
+        <if test="contestId !=null  and contestId != 0 ">
+            and te.contest_id = #{contestId}
+        </if>
+        order by  te.is_month_recommend asc,te.create_time desc
+    </select>
+
+    <select id="detailApp" resultType="com.yq.ms.entity.contestAndactivity.EventDynamics">
+        select
+               (SELECT count(*)  FROM t_dynamic_zhuanfa_message  WHERE dynamic_id = #{dynamicsId} and type = 1 and is_delete = 0)  zfNum,
+               (SELECT count(*)  FROM t_dynamic_zhuanfa_message  WHERE dynamic_id = #{dynamicsId} and type = 2 and is_delete = 0)  dzNum,
+                (SELECT COUNT(*)  FROM t_user_collect  WHERE other_id = #{dynamicsId} and user_id = #{userId} and is_delete = 0) isSC,
+               (SELECT COUNT(*)  FROM t_user_collect  WHERE other_id = #{dynamicsId} and is_delete = 0) scNum,
+               (SELECT count(*)  FROM t_dynamic_zhuanfa_message  WHERE dynamic_id = #{dynamicsId} and type = 2 and user_id = #{userId} and is_delete = 0) isDZ,
+               te.*,tc.contest_name contestName,ton.name organName
+        from  t_event_dynamics te
+            left  join  t_contest tc on  te.contest_id = tc.id
+            left join t_organization ton on te.create_user_id = ton.id
+             where te.id = #{dynamicsId}  and te.examine = 1  and te.is_delete = 0
+    </select>
+    <select id="page" parameterType="com.yq.ms.vo.CommodityInformationVo" resultType="com.yq.ms.entity.commodity.CommodityInformation">
+        SELECT
+        ci.*,o.`name` organization_name ,ct.`name` type_name,dl.`name` dl_name,zy.`name` zy_name,dl.id dl_id,zy.id zy_id
+        FROM
+        t_user_collect gwc
+        LEFT JOIN t_commodity_information ci ON ci.id=gwc.other_id
+        LEFT JOIN t_organization o ON o.id=ci.organization_id
+        LEFT JOIN t_commodity_type ct ON ct.id=ci.type_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ct.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ct.zy_id
+
+        WHERE ci.is_delete=0 and gwc.is_delete=0
+         AND gwc.user_id=#{v.userId}
+        <if test="v.splx!=null">
+            AND ci.type=#{v.splx}
+        </if>
+        order by gwc.id DESC
+    </select>
+
+</mapper>

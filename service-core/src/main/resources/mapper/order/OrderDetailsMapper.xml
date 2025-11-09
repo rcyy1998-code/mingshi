@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.order.OrderDetailsMapper">
+
+    <select id="ddsplb" resultType="com.yq.ms.entity.order.OrderDetails">
+        SELECT
+        od.* ,ci.`name` gl_name ,ci.img gl_img,cs.`name`,cs.`name` specifications_name
+        FROM
+        t_order_details  od
+        LEFT JOIN t_commodity_information ci ON ci.id=od.gl_id
+        LEFT JOIN t_commodity_specifications cs ON cs.id=od.specifications_id
+        WHERE
+        od.order_id = #{id}
+    </select>
+</mapper>

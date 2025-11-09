@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.permission.RoleMapper">
+
+
+    <select id="pageAndUserNumber" parameterType="com.yq.ms.entity.common.PageVo" resultType="com.yq.ms.entity.permission.dto.RoleDto">
+
+
+        SELECT tr.*,IFNULL(a.number,0) number FROM t_role tr
+        LEFT JOIN (
+        SELECT
+        r.*,
+        COUNT( ur.id ) number
+        FROM
+        t_role r
+        LEFT JOIN t_user_role ur ON ur.role_id = r.id
+        AND ur.is_delete = 0
+        LEFT JOIN t_user u ON u.id = ur.user_id
+        WHERE
+        r.is_delete = 0
+        AND u.is_delete = 0
+
+        <if test="p.like!=null and p.like!=''">
+            AND r.name LIKE "%" #{p.like} "%"
+        </if>
+        GROUP BY
+        r.id
+        )  a ON a.id=tr.id
+        WHERE tr.is_delete=0
+    </select>
+</mapper>

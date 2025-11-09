@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.commodity.CommodityInformationMapper">
+<!--    原来的接口不动他-->
+    <select id="pages" resultType="com.yq.ms.entity.commodity.CommodityInformation" parameterType="com.yq.ms.vo.CommodityInformationVo">
+        SELECT
+        ci.*,o.`name` organization_name ,ct.`name` type_name,dl.`name` dl_name,zy.`name` zy_name,dl.id dl_id,zy.id zy_id,
+
+        IFNULL(sh.id,ci.id) shid,IFNULL(sh.audit_state,ci.audit_state) shzt,IFNULL(sh.audit_time,ci.audit_time) shsj,IFNULL(sh.audit_explain,ci.audit_explain) shly
+        FROM
+        t_commodity_information ci
+        LEFT JOIN t_organization o ON o.id=ci.organization_id
+        LEFT JOIN t_commodity_type ct ON ct.id=ci.type_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ct.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ct.zy_id
+        LEFT JOIN t_commodity_information sh ON ( sh.unique_id=ci.unique_id AND sh.newest=0)
+
+        WHERE ci.is_delete=0
+        <if test="v.organizationId!=null">
+            AND ci.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.type!=null">
+            AND ci.type=#{v.type}
+        </if>
+        <if test="v.typeId!=null">
+            AND ci.type_id=#{v.typeId}
+        </if>
+        <if test="v.dlId!=null">
+            AND ct.dl_id=#{v.dlId}
+        </if>
+        <if test="v.zyId!=null">
+            AND ct.zy_id=#{v.zyId}
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND ci.`name` LIKE '%' #{v.like} '%'
+        </if>
+
+        <if test="v.auditState!=null">
+            <if test="v.auditState==1">
+                AND ci.audit_state in (1,2) AND ci.newest=1
+            </if>
+            <if test="v.auditState!=1">
+                AND ci.audit_state=#{v.auditState}
+            </if>
+        </if>
+        <if test="v.auditState==null">
+            AND ci.audit_state in (1,2)
+        </if>
+        <if test="v.zsdx!=null">
+            AND ci.zsdx in (0,#{v.zsdx})
+        </if>
+        order by ci.px ASC,ci.id DESC
+    </select>
+
+    <select id="page" resultType="com.yq.ms.entity.commodity.CommodityInformation" parameterType="com.yq.ms.vo.CommodityInformationVo">
+       select * from (SELECT
+        ci.*,o.`name` organization_name ,dl.`name` dl_name,zy.`name` zy_name,
+
+        IFNULL(sh.id,ci.id) shid,IFNULL(sh.audit_state,ci.audit_state) shzt,IFNULL(sh.audit_time,ci.audit_time) shsj,IFNULL(sh.audit_explain,ci.audit_explain) shly
+        FROM
+        t_commodity_information ci
+        LEFT JOIN t_organization o ON o.id=ci.organization_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ci.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ci.zy_id
+        LEFT JOIN t_commodity_information sh ON ( sh.unique_id=ci.unique_id AND sh.newest=0)
+
+        WHERE ci.is_delete=0
+        <if test="v.organizationId!=null">
+            AND ci.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.type!=null">
+            AND ci.type=#{v.type}
+        </if>
+        <if test="v.typeId!=null">
+            AND ci.type_id=#{v.typeId}
+        </if>
+        <if test="v.dlId!=null">
+            AND ci.dl_id=#{v.dlId}
+        </if>
+        <if test="v.sjzt!=null">
+            AND ci.sjzt=#{v.sjzt}
+        </if>
+        <if test="v.zyId!=null">
+            AND ci.zy_id=#{v.zyId}
+        </if>
+        <if test="v.auditState!=null">
+            AND  ci.audit_state=#{v.auditState}
+        </if>
+
+        <if test="v.like!=null and v.like!=''">
+            AND ci.`name` LIKE '%' #{v.like} '%'
+        </if>
+
+<!--        <if test="v.auditState!=null">-->
+<!--            <if test="v.auditState==1">-->
+<!--                AND ci.audit_state in (1,2) AND ci.newest=1-->
+<!--            </if>-->
+<!--            <if test="v.auditState!=1">-->
+<!--                AND ci.audit_state=#{v.auditState}-->
+<!--            </if>-->
+<!--        </if>-->
+<!--        <if test="v.auditState==null">-->
+<!--            AND ci.audit_state in (1,2)-->
+<!--        </if>-->
+        <if test="v.zsdx!=null">
+            AND ci.zsdx in (0,#{v.zsdx})
+        </if>
+        and ci.create_time HAVING 1
+        order by ci.px ASC,ci.create_time DESC,ci.id DESC)tt
+        GROUP BY tt.`name`
+    </select>
+
+    <select id="pageYhs" resultType="com.yq.ms.entity.commodity.CommodityInformation" parameterType="com.yq.ms.vo.CommodityInformationVo">
+        SELECT
+        ci.*,o.`name` organization_name ,ct.`name` type_name,dl.`name` dl_name,zy.`name` zy_name,dl.id dl_id,zy.id zy_id,
+
+        IFNULL(sh.id,ci.id) shid,IFNULL(sh.audit_state,ci.audit_state) shzt,IFNULL(sh.audit_time,ci.audit_time) shsj,IFNULL(sh.audit_explain,ci.audit_explain) shly,
+        (SELECT COUNT(uc.id) FROM t_user_collect uc WHERE other_id=ci.id AND uc.is_delete=0) sc,
+        (SELECT COUNT(od.id) FROM t_order_details od LEFT JOIN t_order o ON o.id=od.order_id WHERE od.gl_id=ci.id AND o.pay_state=1 AND od.is_delete=0) bm,
+        (SELECT COUNT(uc.id) FROM t_user_collect uc WHERE other_id=ci.id AND uc.user_id=#{v.userId} AND uc.is_delete=0) sfsc
+        FROM
+        t_commodity_information ci
+        LEFT JOIN t_organization o ON o.id=ci.organization_id
+        LEFT JOIN t_commodity_type ct ON ct.id=ci.type_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ct.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ct.zy_id
+        LEFT JOIN t_commodity_information sh ON ( sh.unique_id=ci.unique_id AND sh.newest=0)
+
+        WHERE ci.is_delete=0 AND ci.audit_state=1
+        <if test="v.organizationId!=null">
+            AND ci.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.type!=null">
+            AND ci.type=#{v.type}
+        </if>
+        <if test="v.typeId!=null">
+            AND ci.type_id=#{v.typeId}
+        </if>
+        <if test="v.dlId!=null">
+            AND ct.dl_id=#{v.dlId}
+        </if>
+        <if test="v.zyId!=null">
+            AND ct.zy_id=#{v.zyId}
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND ci.`name` LIKE '%' #{v.like} '%'
+        </if>
+
+        <if test="v.zsdx!=null">
+            AND ci.zsdx in (0,#{v.zsdx})
+        </if>
+        order by ci.px ASC
+    </select>
+
+    <select id="pageYh" resultType="com.yq.ms.entity.commodity.CommodityInformation" parameterType="com.yq.ms.vo.CommodityInformationVo">
+        SELECT
+        ci.*,o.`name` organization_name ,dl.`name` dl_name,zy.`name` zy_name,
+        IFNULL(sh.id,ci.id) shid,IFNULL(sh.audit_state,ci.audit_state) shzt,IFNULL(sh.audit_time,ci.audit_time) shsj,IFNULL(sh.audit_explain,ci.audit_explain) shly,
+        (SELECT COUNT(uc.id) FROM t_user_collect uc WHERE other_id=ci.id AND uc.is_delete=0) sc,
+        (SELECT COUNT(od.id) FROM t_order_details od LEFT JOIN t_order o ON o.id=od.order_id WHERE od.gl_id=ci.id AND o.pay_state=1 AND od.is_delete=0) bm,
+        (SELECT COUNT(uc.id) FROM t_user_collect uc WHERE other_id=ci.id AND uc.user_id=#{v.userId} AND uc.is_delete=0) sfsc
+        FROM
+        t_commodity_information ci
+        LEFT JOIN t_organization o ON o.id=ci.organization_id
+
+        LEFT JOIN t_jw_speciality dl ON dl.id=ci.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ci.zy_id
+        LEFT JOIN t_commodity_information sh ON ( sh.unique_id=ci.unique_id AND sh.newest=0)
+
+        WHERE ci.is_delete=0 AND ci.audit_state=1 and ci.sjzt=0
+        <if test="v.organizationId!=null">
+            AND ci.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.type!=null">
+            AND ci.type=#{v.type}
+        </if>
+        <if test="v.typeId!=null">
+            AND ci.type_id=#{v.typeId}
+        </if>
+        <if test="v.dlId!=null">
+            AND ci.dl_id=#{v.dlId}
+        </if>
+        <if test="v.zyId!=null">
+            AND ci.zy_id=#{v.zyId}
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND ci.`name` LIKE '%' #{v.like} '%'
+        </if>
+
+        <if test="v.zsdx!=null">
+            AND ci.zsdx in (0,#{v.zsdx})
+        </if>
+        order by ci.px ASC
+    </select>
+    <select id="dlzb1" resultType="com.yq.ms.dto.CommodityInformationDto">
+        SELECT
+        js.`name`,COUNT(jscu.id) number
+        FROM
+        t_jw_speciality js
+        LEFT JOIN t_jw_course c ON c.dl_id=js.id
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id=c.id AND jscu.state=1
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        WHERE
+        js.type =1
+        GROUP BY js.id
+    </select>
+
+    <select id="dlzb2" resultType="com.yq.ms.dto.CommodityInformationDto">
+        SELECT
+        js.`name`,
+        (
+        SELECT
+        IFNULL(SUM( c.fy ),0) fy
+        FROM
+        t_jw_course c
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id = c.id
+        WHERE
+
+         c.dl_id = js.id
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        ) ys,
+        (
+        SELECT
+        IFNULL(SUM( c.fy ),0) fy
+        FROM
+        t_jw_course c
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id = c.id
+        WHERE jscu.state = 1
+
+        AND  c.dl_id = js.id
+
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        ) ss,
+        (
+        SELECT
+        IFNULL(SUM( c.fy ),0) fy
+        FROM
+        t_jw_course c
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id = c.id
+        WHERE jscu.state = 0
+        AND c.dl_id = js.id
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        ) ls
+        FROM
+        t_jw_speciality js
+        WHERE
+        js.type = 1
+        GROUP BY
+        js.id
+    </select>
+
+
+    <select id="dlzb3" resultType="com.yq.ms.dto.CommodityInformationDto">
+        SELECT
+        jc.`name`,
+        (
+        SELECT
+        IFNULL( SUM( c.fy ), 0 ) fy
+        FROM
+        t_jw_course c
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id = c.id
+        WHERE
+        c.id = jc.id
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        AND c.is_delete = 0
+        ) ys ,
+        (
+        SELECT
+        IFNULL( SUM( c.fy ), 0 ) fy
+        FROM
+        t_jw_course c
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id = c.id
+        WHERE
+        c.id = jc.id
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        AND c.is_delete = 0
+        AND jscu.state=1
+        ) ss ,
+        (
+        SELECT
+        IFNULL( SUM( c.fy ), 0 ) fy
+        FROM
+        t_jw_course c
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id = c.id
+        WHERE
+        c.id = jc.id
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        AND c.is_delete = 0
+        AND jscu.state=0
+        ) ls
+        FROM
+        t_jw_semester_course jsc
+        LEFT JOIN t_jw_course jc ON jc.id = jsc.course_id
+        WHERE
+        jsc.is_delete = 0
+        AND jc.is_delete =0
+        <if test="dlId!=null">
+            AND jc.dl_id=#{dlId}
+        </if>
+        <if test="bxId!=null">
+            AND jc.bx_id=#{bxId}
+        </if>
+
+        GROUP BY jc.id
+    </select>
+
+    <select id="dlzb4" resultType="com.yq.ms.dto.CommodityInformationDto">
+        SELECT
+        jc.`name`,
+        (
+        SELECT
+        IFNULL( SUM( c.fy ), 0 ) fy
+        FROM
+        t_jw_course c
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id = c.id
+        WHERE
+        c.id = jc.id
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        AND c.is_delete = 0
+        ) ys ,
+        (
+        SELECT
+        IFNULL( SUM( c.fy ), 0 ) fy
+        FROM
+        t_jw_course c
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id = c.id
+        WHERE
+        c.id = jc.id
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        AND c.is_delete = 0
+        AND jscu.state=1
+        ) ss ,
+        (
+        SELECT
+        IFNULL( SUM( c.fy ), 0 ) fy
+        FROM
+        t_jw_course c
+        LEFT JOIN t_jw_semester_course_user jscu ON jscu.course_id = c.id
+        WHERE
+        c.id = jc.id
+        <if test="organizationId!=null">
+            AND jscu.organization_id=#{organizationId}
+        </if>
+        AND c.is_delete = 0
+        AND jscu.state=0
+        ) ls
+        FROM
+        t_jw_semester_course_timetable jsc
+        LEFT JOIN t_jw_course jc ON jc.id = jsc.course_id
+        WHERE
+        jsc.is_delete = 0
+        AND jc.is_delete =0
+        <if test="teacherId!=null">
+            AND jsc.teacher_id=#{teacherId}
+        </if>
+
+        GROUP BY jc.id
+    </select>
+</mapper>

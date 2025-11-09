@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterCourseMapper">
+
+    <select id="cckc" resultType="com.yq.ms.entity.jw.JwSemesterCourse" parameterType="com.yq.ms.entity.jw.JwSemesterCourse">
+        SELECT
+        jsc.* ,jc.`name` course_name
+        FROM
+        t_jw_semester_course jsc
+        LEFT JOIN t_jw_course jc ON jc.id=jsc.course_id
+        WHERE jsc.semester_id=#{v.semesterId} AND jsc.organization_id=#{v.organizationId} AND jsc.cckc>0
+    </select>
+    <select id="kcjh" resultType="com.yq.ms.dto.KcjhDto" parameterType="com.yq.ms.vo.KcjhVo">
+        SELECT
+        jsc.id,
+        s.`name` semester_name,
+        jc.`name` course_name,
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name,
+        s.state,jsc.create_time scsj,
+        jsc.course_id,jsc.semester_id,jsc.organization_id,
+        (jc.yjzs -(SELECT COUNT(jscu.id) FROM t_jw_semester_course_user jscu WHERE jscu.state=1 AND jscu.semester_id=jsc.semester_id AND jscu.organization_id=jsc.organization_id AND jscu.course_id=jsc.course_id)) sykbm,
+        jc.fy,tjsc.zkc,dgjs.`name` dgjs,IF(kcdg.id IS NOT NULL AND kcdg.kjzl IS NOT NULL,1,null) kcdg_id,o.name organization_name,jsc.teacher_id,
+        (SELECT COUNT(jscu.id) FROM t_jw_semester_course_user jscu WHERE  jscu.semester_id=jsc.semester_id AND jscu.organization_id=jsc.organization_id AND jscu.course_id=jsc.course_id) zsrs
+        FROM
+        t_jw_semester s
+        LEFT JOIN t_jw_semester_classroom_course jsc ON jsc.semester_id = s.id
+        LEFT JOIN t_jw_course jc ON jc.id = jsc.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id = jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id = jc.bx_id
+        LEFT JOIN t_jw_semester_course tjsc ON tjsc.semester_id=jsc.semester_id and  tjsc.organization_id=jsc.organization_id and  tjsc.course_id=jsc.course_id
+        LEFT JOIN t_jw_semester_course_kcdg kcdg ON kcdg.semester_id=jsc.semester_id and  kcdg.organization_id=jsc.organization_id and  kcdg.course_id=jsc.course_id
+        LEFT JOIN t_organization o ON o.id = jsc.organization_id
+        LEFT JOIN t_teacher_information dgjs ON dgjs.id=kcdg.teacher_id
+        WHERE
+        s.is_delete = 0
+        AND jsc.is_delete = 0
+        AND jc.is_delete = 0
+        AND ISNULL( s.semester_id )
+        <if test="v.dlId!=null">
+            AND jc.dl_id = #{v.dlId}
+        </if>
+        <if test="v.zyId!=null">
+            AND jc.zy_id = #{v.zyId}
+        </if>
+        <if test="v.bxId!=null">
+            AND jc.bx_id = #{v.bxId}
+        </if>
+        <if test="v.semesterId!=null">
+            AND s.id = #{v.semesterId}
+        </if>
+        <if test="v.semesterName!=null and v.semesterName!=''">
+            AND s.name   like '%' #{v.semesterName} '%'
+        </if>
+        <if test="v.organizationId!=null">
+            AND jsc.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.organizationName!=null and v.organizationName!=''">
+            AND o.name   like '%' #{v.organizationName} '%'
+        </if>
+        <if test="v.teacherId!=null">
+            AND jsc.teacher_id=#{v.teacherId}
+        </if>
+        <if test="v.id!=null">
+            AND jsc.id=#{v.id}
+        </if>
+        <if test="v.state==2">
+            AND  (kcdg.id IS NOT NULL AND kcdg.kjzl IS NOT NULL)
+        </if>
+        <if test="v.state==1">
+            AND (
+            ISNULL( kcdg.id )
+            OR ISNULL( kcdg.kjzl ))
+        </if>
+        <if test="v.courseName!=null and v.courseName!=''">
+            AND jc.name  like '%' #{v.courseName} '%'
+        </if>
+
+        GROUP BY
+        jsc.semester_id,
+        jsc.organization_id,
+        jsc.course_id
+        ORDER BY jsc.create_time DESC
+    </select>
+<!-- AND s.bmksrq &lt;= #{v.d} AND s.bmjsrq>= #{v.d}-->
+    <select id="cxsykc" resultType="com.yq.ms.dto.JwCourseDto" parameterType="com.yq.ms.vo.JwSemesterCourseVo">
+        SELECT
+        jsc.id,jc.name,jc.fy,jc.kccs,jc.dksc,jc.zxnl,jc.zdnl,jc.yjzs,jc.zxdh,jc.img,s.bmjsrq ,s.bmksrq,jc.id course_id,
+        (SELECT COUNT(jscu.id) FROM t_jw_semester_course_user jscu WHERE jscu.organization_id=jsc.organization_id AND jscu.semester_id=jsc.semester_id AND jscu.course_id =jsc.course_id) bmrs,
+
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name
+        FROM
+        t_jw_semester s
+        LEFT JOIN t_jw_semester_classroom_course jsc ON jsc.semester_id=s.id
+        LEFT JOIN t_jw_course jc ON jc.id=jsc.course_id
+
+        LEFT JOIN t_jw_speciality dl ON dl.id = jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id = jc.bx_id
+        WHERE s.is_delete=0 AND jsc.is_delete=0 AND jc.is_delete=0 AND ISNULL(s.semester_id)
+
+        <if test="v.organizationId!=null">
+            AND jsc.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.dlId!=null">
+            AND jc.dl_id=#{v.dlId}
+        </if>
+        <if test="v.zyId!=null">
+            AND jc.zy_id=#{v.zyId}
+        </if>
+        <if test="v.bxId!=null">
+            AND jc.bx_id=#{v.bxId}
+        </if>
+        <if test="v.state==1">
+            AND s.state in (0,1)
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND jc.name  like '%' #{v.like} '%'
+        </if>
+        <if test="v.teacherId!=null">
+            AND jsc.teacher_id=#{v.teacherId}
+        </if>
+        GROUP BY jsc.semester_id,jsc.organization_id,jsc.course_id
+    </select>
+
+
+</mapper>

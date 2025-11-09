@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.MeritMapper">
+    <select id="pageToMerit" resultType="com.yq.ms.entity.contestAndactivity.Merit">
+        <if test="model.type == 0">
+            SELECT tco.contest_name,trp.point_name,tm.* FROM t_merit tm
+            LEFT JOIN t_contest tco ON tco.id = tm.contest_id
+            LEFT JOIN t_registration_competition_point trp ON trp.id = tm.contest_extend_id
+            WHERE tm.contest_type = 0 and  tm.is_delete = 0  and  tm.create_user_id = #{model.createUserId}
+            <if test="model.contestName !=null and model.contestName !=''">
+                and  tco.contest_name like CONCAT('%', #{model.contestName}, '%')
+            </if>
+            <if test="model.pointName !=null and model.pointName !=''">
+                and  trp.point_name like CONCAT('%', #{model.pointName}, '%')
+            </if>
+        </if>
+        <if test="model.type == 1">
+            SELECT tco.contest_name,trp.point_name,tm.*,tcc.contest_name contestAssociationName FROM t_merit tm
+            LEFT JOIN t_contest tco ON tco.id = tm.contest_id
+            LEFT JOIN t_contest tcc ON tcc.id = tm.contest_association
+            LEFT JOIN t_registration_competition_point trp ON trp.id = tm.contest_extend_id
+            WHERE tm.contest_type = 1 and  tm.is_delete = 0 and  tm.create_user_id = #{model.createUserId}
+            <if test="model.contestName !=null and model.contestName !=''">
+                and  tco.contest_name like CONCAT('%', #{model.contestName}, '%')
+            </if>
+            <if test="model.pointName !=null and model.pointName !=''">
+                and  trp.point_name like CONCAT('%', #{model.pointName}, '%')
+            </if>
+        </if>
+
+    </select>
+</mapper>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterClassroomCourseMapper">
+<!--
+(
+        SELECT COUNT(jsc.id) FROM t_jw_semester_classroom_course
+        jsc WHERE jsc.semester_id = jscc.semester_id
+        AND jsc.organization_id = jscc.organization_id
+        AND jsc.course_id = jscc.course_id
+        ) zkc-->
+    <select id="all" parameterType="com.yq.ms.entity.jw.JwSemesterClassroomCourse" resultType="com.yq.ms.entity.jw.JwSemesterClassroomCourse">
+        SELECT
+        jscc.* ,jc.`name` course_name,ti.`name` teacher_name,
+        jc.kccs zkc,jc.yjzs
+        FROM
+        t_jw_semester_classroom_course jscc
+        LEFT JOIN t_jw_course jc ON jc.id=jscc.course_id
+        LEFT JOIN t_teacher_information ti ON ti.id=jscc.teacher_id
+        WHERE jscc.is_delete=0  AND jscc.semester_id=#{j.semesterId}
+        AND jscc.organization_id=#{j.organizationId} AND jscc.classroom_id=#{j.classroomId}
+        AND jscc.sksj_number=#{j.sksjNumber}
+    </select>
+
+    <select id="cxsfch" resultType="java.lang.Long" parameterType="com.yq.ms.entity.jw.JwSemesterClassroomCourse">
+        SELECT
+        count(id)
+        FROM
+        t_jw_semester_classroom_course jscc
+        WHERE
+        jscc.is_delete = 0
+        AND jscc.classroom_id = #{v.classroomId}
+        AND jscc.organization_id = #{v.organizationId}
+        AND jscc.classroom_id = #{v.classroomId}
+        AND jscc.sksj_number =#{v.sksjNumber}
+        AND ((jscc.skkssj>#{v.skkssjStr} AND jscc.skkssj &lt; #{v.skjssjStr}) OR (jscc.skjssj>#{v.skkssjStr} AND jscc.skjssj &lt; #{v.skjssjStr}))
+        <if test="v.id!=null">
+            AND id!=#{v.id}
+        </if>
+    </select>
+    <select id="cxkc" resultType="com.yq.ms.entity.jw.JwCourse" parameterType="com.yq.ms.entity.jw.JwSemesterClassroomCourse">
+
+        SELECT
+        c.*
+        FROM
+        t_jw_semester_classroom_course  jscc
+        LEFT JOIN t_jw_course c ON c.id=jscc.course_id
+        WHERE
+        jscc.is_delete = 0
+        AND jscc.course_id IS NOT NULL
+        AND jscc.semester_id =#{v.semesterId} AND jscc.organization_id=#{v.organizationId}
+        GROUP BY
+        jscc.semester_id,
+        jscc.organization_id,
+        jscc.course_id
+    </select>
+    <select id="jskc" resultType="com.yq.ms.dto.JskcDto" parameterType="com.yq.ms.vo.JwSemesterClassroomCourseVo">
+        SELECT
+        jc.id,jc.`name`,dl.`name` dl_name,zy.`name` zy_name,o.`name` organization_name,jscc.organization_id,jscc.course_id,jscc.semester_id,
+
+        js.`name` semester_name,
+        jscc.create_time ,
+        (SELECT COUNT(ju.id) FROM t_jw_semester_course_user ju WHERE ju.semester_id=jscc.semester_id AND ju.organization_id=jscc.organization_id AND ju.course_id=jscc.course_id AND ju.is_delete=0) number
+        FROM
+        t_jw_semester_classroom_course jscc
+        LEFT JOIN t_jw_course jc ON jc.id=jscc.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=jc.zy_id
+        LEFT JOIN t_organization o ON o.id=jscc.organization_id
+        LEFT JOIN t_jw_semester js ON js.id=jscc.semester_id
+        WHERE jscc.is_delete=0 AND jc.id IS NOT NULL AND  jscc.teacher_id=#{v.id}
+        <if test="v.like!=null and v.like!=''">
+            AND jc.`name` LIKE '%' #{v.like} '%'
+        </if>
+
+        GROUP BY jscc.semester_id,jscc.organization_id,jscc.course_id
+    </select>
+
+    <select id="xgskc" resultType="com.yq.ms.dto.JskcDto" parameterType="com.yq.ms.vo.JwSemesterClassroomCourseVo">
+        SELECT
+        jc.id,jc.`name`,dl.`name` dl_name,zy.`name` zy_name,o.`name` organization_name,jscc.organization_id,jscc.course_id,jscc.semester_id,
+
+        js.`name` semester_name,
+        jscc.create_time ,
+        (SELECT COUNT(ju.id) FROM t_jw_semester_course_user ju WHERE ju.semester_id=jscc.semester_id AND ju.organization_id=jscc.organization_id AND ju.course_id=jscc.course_id AND ju.is_delete=0) number
+        FROM
+        t_jw_semester_classroom_course jscc
+        LEFT JOIN t_jw_course jc ON jc.id=jscc.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=jc.zy_id
+        LEFT JOIN t_organization o ON o.id=jscc.organization_id
+        LEFT JOIN t_jw_semester js ON js.id=jscc.semester_id
+        WHERE jscc.is_delete=0 AND jc.id IS NOT NULL
+        <if test="v.like!=null and v.like!=''">
+            AND jc.`name` LIKE '%' #{v.like} '%'
+        </if>
+        AND jc.id in (
+        SELECT
+        jscc.course_id
+        FROM
+        t_teacher_jw_speciality_bx tjs
+        LEFT JOIN t_jw_course jc ON jc.dl_id = tjs.jw_speciality_dl_id
+        AND jc.zy_id = tjs.jw_speciality_zy_id
+
+        LEFT JOIN t_jw_semester_classroom_course jscc ON jscc.course_id = jc.id
+        WHERE
+        tjs.is_delete = 0
+        AND tjs.teacher_id = #{v.id}
+
+        GROUP BY jscc.course_id
+        )
+
+        GROUP BY jscc.semester_id,jscc.organization_id,jscc.course_id
+    </select>
+</mapper>

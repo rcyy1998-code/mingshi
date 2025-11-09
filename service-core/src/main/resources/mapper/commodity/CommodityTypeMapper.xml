@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.commodity.CommodityTypeMapper">
+
+    <select id="page" parameterType="com.yq.ms.vo.CommodityTypeVo" resultType="com.yq.ms.entity.commodity.CommodityType">
+        SELECT
+        ct.* ,dl.`name` dl_name,zy.`name` zy_name,o.`name` organization_name,
+        (SELECT COUNT(ci.id) FROM t_commodity_information ci WHERE ci.is_delete=0 AND ci.type_id= ct.id) number
+        FROM
+        t_commodity_type ct
+        LEFT JOIN t_jw_speciality dl ON dl.id=ct.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ct.zy_id
+        LEFT JOIN t_organization o ON o.id=ct.`name`
+        WHERE ct.is_delete=0
+        <if test="v.organizationId!=null and v.organizationId!=''">
+            AND ct.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.type!=null and v.type!=''">
+            AND ct.type=#{v.type}
+        </if>
+        <if test="v.dlId!=null and v.dlId!=''">
+            AND ct.dl_id=#{v.dlId}
+        </if>
+        <if test="v.zyId!=null and v.zyId!=''">
+            AND ct.zy_id=#{v.zyId}
+        </if>
+        <if test="v.name!=null and v.name!=''">
+            AND ct.name  like '%' #{v.name} '%'
+        </if>
+    </select>
+</mapper>

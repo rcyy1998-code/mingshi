@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.teacher.TeacherInformationMapper">
+
+    <select id="jslb" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherInformationVo">
+        SELECT
+        ti.*,tjs.jw_speciality_dl_id,tjs.jw_speciality_zy_id,dl.`name` jw_speciality_dl_name ,zy.`name` jw_speciality_zy_name
+        FROM
+        t_teacher_information ti
+        LEFT JOIN t_teacher_jw_speciality tjs ON tjs.teacher_id=ti.id
+        LEFT JOIN t_jw_speciality dl ON dl.id=tjs.jw_speciality_dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=tjs.jw_speciality_zy_id
+        WHERE ti.is_delete=0 and ti.state=0 and ti.newest=1 and ti.audit_state=1
+        <if test="v.like!=null and v.like!=''">
+            AND ti.`name` LIKE '%' #{v.like} '%'
+        </if>
+
+        <if test="v.phone!=null and v.phone!=''">
+            AND ti.`phone` = #{v.phone}
+        </if>
+        <if test="v.type!=null">
+            and ti.type=#{v.type}
+        </if>
+        <if test="v.zcxgs!=null">
+            and ti.type in(1,3)
+        </if>
+        <if test="v.jwSpecialityDlId!=null">
+            and tjs.jw_speciality_dl_id=#{v.jwSpecialityDlId}
+        </if>
+        <if test="v.jwSpecialityZyId!=null">
+            AND tjs.jw_speciality_zy_id=#{v.jwSpecialityZyId}
+        </if>
+        <if test="v.organizationId!=null">
+            and ti.organization_id=#{v.organizationId}
+        </if>
+        GROUP BY ti.id  ORDER BY ti.type DESC
+    </select>
+
+
+    <select id="shlb1" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherInformationVo">
+        SELECT
+        ttm.id,ti.name,ti.type,ti.xxz,tjs.s2,
+        dl.`name` jw_speciality_dl_name ,zy.`name` jw_speciality_zy_name,ti.jsjl ,ti.education,ti.jsdj
+        FROM
+        t_teacher_team_member ttm
+        LEFT JOIN t_teacher_information ti on ti.id=ttm.ms_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ttm.jw_speciality_dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ttm.jw_speciality_zy_id
+        LEFT JOIN t_teacher_jw_speciality tjs ON tjs.jw_speciality_dl_id=ttm.jw_speciality_dl_id and tjs.jw_speciality_zy_id=ttm.jw_speciality_zy_id AND tjs.teacher_id=ttm.js_id
+        WHERE ti.is_delete=0 and ti.state=0 and ti.newest=1 and ti.audit_state=1
+        AND ttm.audit_state=#{v.auditState}
+        AND ttm.js_id=#{v.id}
+        GROUP BY ttm.id
+        ORDER BY ttm.id DESC
+    </select>
+
+    <select id="shlb2" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherInformationVo">
+        SELECT
+        ttm.id,ti.name,ti.type,ti.xxz,tjs.s2,
+        dl.`name` jw_speciality_dl_name ,zy.`name` jw_speciality_zy_name,ti.jsjl ,ti.education,ti.jsdj
+        FROM
+        t_teacher_team_member ttm
+        LEFT JOIN t_teacher_information ti on ti.id=ttm.js_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ttm.jw_speciality_dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ttm.jw_speciality_zy_id
+        LEFT JOIN t_teacher_jw_speciality tjs ON tjs.jw_speciality_dl_id=ttm.jw_speciality_dl_id and tjs.jw_speciality_zy_id=ttm.jw_speciality_zy_id AND tjs.teacher_id=ttm.ms_id
+        WHERE ti.is_delete=0 and ti.state=0 and ti.newest=1 and ti.audit_state=1
+        AND ttm.ms_audit_state=#{v.auditState} and tjs.is_delete=0
+        AND ttm.ms_id=#{v.id}
+        GROUP BY ttm.id
+        ORDER BY ttm.id DESC
+    </select>
+
+    <select id="shlb" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherInformationVo">
+        SELECT
+        ttm.id,tijs.name,tijs.phone,tijs.xxz,tjs.s2,tims.name ms_name,ttm.pt_audit_state audit_state, ttm.pt_audit_time audit_time,
+        dl.`name` jw_speciality_dl_name ,zy.`name` jw_speciality_zy_name,u.nickname  audit_user_name
+        FROM
+        t_teacher_team_member ttm
+        LEFT JOIN t_teacher_information tijs on tijs.id=ttm.js_id
+        LEFT JOIN t_teacher_information tims on tims.id=ttm.ms_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ttm.jw_speciality_dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ttm.jw_speciality_zy_id
+        LEFT JOIN t_teacher_jw_speciality tjs ON tjs.jw_speciality_dl_id=ttm.jw_speciality_dl_id and tjs.jw_speciality_zy_id=ttm.jw_speciality_zy_id  AND tjs.is_delete=0 AND ttm.js_id=tjs.teacher_id
+        LEFT JOIN t_user u ON u.id=ttm.pt_audit_user_id
+        WHERE ttm.is_delete=0
+        AND ttm.ms_audit_state=1
+        <if test="v.name!=null and v.name!=''">
+            AND tims.`name` LIKE '%' #{v.name} '%'
+        </if>
+        <if test="v.phone!=null and v.phone!=''">
+            AND tims.`name` LIKE '%' #{v.phone} '%'
+        </if>
+        ORDER BY ttm.id DESC
+    </select>
+
+
+    <select id="ptjclb1" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherInformationVo">
+        SELECT
+        ttm.id,tijs.name,tijs.phone,tims.name ms_name,ttm.pt_audit_state audit_state, ttm.pt_audit_time audit_time,
+        u.nickname  audit_user_name
+        FROM
+        t_teacher_team_member ttm
+        LEFT JOIN t_teacher_information tijs on tijs.id=ttm.js_id
+        LEFT JOIN t_teacher_information tims on tims.id=ttm.ms_id
+        LEFT JOIN t_user u ON u.id=ttm.pt_jc_audit_user_id
+        WHERE ttm.is_delete=0 and ttm.sqjc=3
+        <if test="v.name!=null and v.name!=''">
+            AND ti.`name` LIKE '%' #{v.name} '%'
+        </if>
+        <if test="v.phone!=null and v.phone!=''">
+            AND ti.`name` LIKE '%' #{v.phone} '%'
+        </if>
+        ORDER BY ttm.id DESC
+    </select>
+
+    <select id="ptjclb2" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherInformationVo">
+        SELECT
+        ttm.id,tijs.name,tijs.phone,tims.name ms_name,ttm.pt_audit_state audit_state, ttm.pt_audit_time audit_time,
+        u.nickname  audit_user_name
+        FROM
+        t_teacher_team_member ttm
+        LEFT JOIN t_teacher_information tijs on tijs.id=ttm.js_id
+        LEFT JOIN t_teacher_information tims on tims.id=ttm.ms_id
+        LEFT JOIN t_user u ON u.id=ttm.pt_jc_audit_user_id
+        WHERE ttm.is_delete=0 and ttm.sqjc=2
+        <if test="v.name!=null and v.name!=''">
+            AND ti.`name` LIKE '%' #{v.name} '%'
+        </if>
+        <if test="v.phone!=null and v.phone!=''">
+            AND ti.`name` LIKE '%' #{v.phone} '%'
+        </if>
+        ORDER BY ttm.id DESC
+    </select>
+
+    <select id="cxsslb" resultType="com.yq.ms.entity.teacher.TeacherInformation">
+        SELECT
+        ti.*,
+        dl.`name` jw_speciality_dl_name,
+        zy.`name` jw_speciality_zy_name
+        FROM
+        t_user_collect uc
+        LEFT JOIN t_teacher_information ti ON ti.id = uc.other_id
+        LEFT JOIN t_teacher_jw_speciality tjs ON tjs.teacher_id = ti.id
+        LEFT JOIN t_jw_speciality dl ON dl.id = tjs.jw_speciality_dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = tjs.jw_speciality_zy_id
+        WHERE
+        uc.is_delete = 0
+        AND uc.type =5
+        AND uc.user_id=#{id}
+    </select>
+
+    <select id="pageSzgl" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherInformationVo">
+        SELECT
+        ti.*
+        FROM
+        t_teacher_allocation_record tar
+        LEFT JOIN t_teacher_information ti ON ti.id = tar.teacher_id
+        WHERE
+        tar.is_delete = 0
+        AND ti.is_delete = 0
+        <if test="v.organizationId!=null">
+            AND tar.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.type!=null">
+            AND ti.type=#{v.type}
+        </if>
+        <if test="v.phone!=null and v.phone!=''">
+            AND ti.phone LIKE '%' #{v.phone} '%'
+        </if>
+        <if test="v.name!=null and v.name!=''">
+            AND ti.`name` LIKE '%' #{v.name} '%'
+        </if>
+        <if test="v.state==1">
+             AND tar.audit_state =1
+            AND ti.newest=1
+        </if>
+        <if test="v.state==0">
+            AND tar.audit_state=0
+        </if>
+        order by id DESC
+    </select>
+
+
+    <select id="list1" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherInformationVo">
+        SELECT
+        ttm.id,ti.name,ti.type,ti.xxz,tjs.s2,ti.phone,ti.audit_state,
+        dl.`name` jw_speciality_dl_name ,zy.`name` jw_speciality_zy_name,ti.jsjl ,ti.education,ti.jsdj,ti.create_time,ti.id teacher_id
+        FROM
+        t_teacher_team_member ttm
+        LEFT JOIN t_teacher_information ti on ti.id=ttm.ms_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ttm.jw_speciality_dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ttm.jw_speciality_zy_id
+        LEFT JOIN t_teacher_jw_speciality tjs ON tjs.jw_speciality_dl_id=ttm.jw_speciality_dl_id and tjs.jw_speciality_zy_id=ttm.jw_speciality_zy_id AND tjs.teacher_id=ttm.js_id
+        WHERE ti.is_delete=0 and ti.state=0 and ti.newest=1 and ti.audit_state=1
+        AND ttm.audit_state=1
+        AND ttm.js_id=#{v.id}
+        <if test="v.auditState!=null">
+            and ttm.audit_state=#{v.auditState}
+        </if>
+        <if test="v.jwSpecialityDlId!=null">
+            and ttm.jw_speciality_dl_id=#{v.jwSpecialityDlId}
+        </if>
+        <if test="v.jwSpecialityZyId!=null">
+            and ttm.jw_speciality_zy_id=#{v.jwSpecialityZyId}
+        </if>
+        GROUP BY ttm.id
+        ORDER BY ttm.id DESC
+    </select>
+
+    <select id="list2" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.vo.TeacherInformationVo">
+        SELECT
+        ttm.id,ti.name,ti.type,ti.xxz,tjs.s2,ti.organization_id,ti.phone,
+        dl.`name` jw_speciality_dl_name ,zy.`name` jw_speciality_zy_name,ti.jsjl ,ti.education,ti.jsdj,ti.create_time,ti.id teacher_id
+        FROM
+        t_teacher_team_member ttm
+        LEFT JOIN t_teacher_information ti on ti.id=ttm.js_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=ttm.jw_speciality_dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=ttm.jw_speciality_zy_id
+        LEFT JOIN t_teacher_jw_speciality tjs ON tjs.jw_speciality_dl_id=ttm.jw_speciality_dl_id and tjs.jw_speciality_zy_id=ttm.jw_speciality_zy_id AND tjs.teacher_id=ttm.ms_id
+        WHERE ti.is_delete=0 and ti.state=0 and ti.newest=1 and ti.audit_state=1
+        AND ttm.ms_audit_state=1 and tjs.is_delete=0
+        AND ttm.ms_id=#{v.id}
+        <if test="v.auditState!=null">
+            and ttm.audit_state=#{v.auditState}
+        </if>
+        <if test="v.jwSpecialityDlId!=null">
+            and ttm.jw_speciality_dl_id=#{v.jwSpecialityDlId}
+        </if>
+        <if test="v.jwSpecialityZyId!=null">
+            and ttm.jw_speciality_zy_id=#{v.jwSpecialityZyId}
+        </if>
+        GROUP BY ttm.id
+        ORDER BY ttm.id DESC
+    </select>
+
+    <select id="cxkcss" resultType="java.lang.Long">
+        SELECT COUNT(a.id) FROM (
+        SELECT
+        jscc.id
+        FROM
+        t_teacher_jw_speciality_bx tjs
+        LEFT JOIN t_jw_course jc ON jc.dl_id = tjs.jw_speciality_dl_id
+        AND jc.zy_id = tjs.jw_speciality_zy_id
+
+        LEFT JOIN t_jw_semester_classroom_course jscc ON jscc.course_id = jc.id
+        WHERE
+        tjs.is_delete = 0
+        AND tjs.teacher_id = #{id}
+
+        GROUP BY jscc.course_id ,jscc.semester_id,jscc.organization_id
+        ) a
+    </select>
+</mapper>

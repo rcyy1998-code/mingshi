@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.ContestResultMapper">
+    <select id="pageToResult" resultType="com.yq.ms.entity.contestAndactivity.model.AttendanceModel">
+        <if test="model.type==1">
+            SELECT tc.*,tsr.stu_name ,tsr.entry_type,
+                   tsr.phone,trg.group_name registrationGroupName,tgc.category_name registrationGroupTypeName,tsr.is_batch isBatch
+            FROM t_contest_result  tc
+            LEFT JOIN t_student_registration tsr ON tc.contest_form_id = tsr.id
+            left join t_registration_group trg on trg.id = tsr.registration_group_id
+            left join t_group_category tgc on tgc.id = tsr.registration_group_type_id
+            where tc.is_delete = 0 and tc.contest_extend_id = #{model.contestExtendId} and tsr.examine = 1
+
+            <if test="model.entryType !=null">
+                and tsr.entry_type = #{model.entryType}
+            </if>
+
+            <if test="model.userName !=null and model.userName !=''">
+                and tsr.stu_name like CONCAT('%', #{model.userName}, '%')
+            </if>
+            <if test="model.phone !=null and model.phone !=''">
+                and tsr.phone like CONCAT('%', #{model.phone}, '%')
+            </if>
+
+            <if test="model.idCard !=null and model.idCard !=''">
+                and tsr.id_card like CONCAT('%', #{model.idCard}, '%')
+            </if>
+
+            <if test="model.resultType !=null ">
+                and tc.state = #{model.resultType}
+            </if>
+            <if test="model.registrationGroupId !=null ">
+                and tsr.registration_group_id = #{model.registrationGroupId}
+            </if>
+            <if test="model.registrationGroupTypeId !=null ">
+                and tsr.registration_group_type_id = #{model.registrationGroupTypeId}
+            </if>
+        </if>
+
+        <if test="model.type==2">
+            SELECT tc.*,tsr.stu_name,tsr.entry_type,
+                   tsr.phone,tat.attendance_time,tat.attendance_number,
+            trg.group_name registrationGroupName,tgc.category_name registrationGroupTypeName,tsr.is_batch isBatch
+            FROM t_contest_result  tc
+            LEFT JOIN t_student_registration tsr ON tc.contest_form_id = tsr.id
+            LEFT JOIN t_attendance tat on tsr.id = tat.content_form_id
+            left join t_registration_group trg on trg.id = tsr.registration_group_id
+            left join t_group_category tgc on tgc.id = tsr.registration_group_type_id
+            WHERE tc.is_delete = 0  and tc.contest_extend_id = #{model.contestExtendId}
+            and   tat.contest_extend_id = #{model.contestExtendId} and tat.is_attendance = 1  and tsr.examine = 1
+            <if test="model.entryType !=null">
+                and tsr.entry_type = #{model.entryType}
+            </if>
+            <if test="model.userName !=null and model.userName !=''">
+                and tsr.stu_name like CONCAT('%', #{model.userName}, '%')
+            </if>
+            <if test="model.phone !=null and model.phone !=''">
+                and tsr.phone like CONCAT('%', #{model.phone}, '%')
+            </if>
+            <if test="model.idCard !=null and model.idCard !=''">
+                and tsr.id_card like CONCAT('%', #{model.idCard}, '%')
+            </if>
+            <if test="model.resultType !=null ">
+                and tc.state = #{model.resultType}
+            </if>
+            <if test="model.registrationGroupId !=null ">
+                and tsr.registration_group_id = #{model.registrationGroupId}
+            </if>
+            <if test="model.registrationGroupTypeId !=null ">
+                and tsr.registration_group_type_id = #{model.registrationGroupTypeId}
+            </if>
+            order by tc.total_score DESC
+        </if>
+    </select>
+
+</mapper>

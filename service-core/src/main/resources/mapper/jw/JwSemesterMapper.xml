@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterMapper">
+
+    <select id="page" resultType="com.yq.ms.entity.jw.JwSemester" parameterType="com.yq.ms.entity.common.PageVo">
+        SELECT
+        jso.id,jso.`name`,js.state,js.create_time,js.id semester_id,js.skksrq,js.skjsrq,js.bmjsrq,js.bmksrq,jso.organization_id,js.kbzt
+        FROM
+        t_jw_semester_organization jso
+        LEFT JOIN t_jw_semester js ON js.id=jso.semester_id
+        WHERE js.is_delete=0 AND jso.is_delete=0
+        <if test="v.organizationId!=null and v.organizationId !=''">
+            AND jso.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND jso.`name` like '%' #{v.like} '%'
+        </if>
+
+        AND js.type in (1,2)
+        order by js.create_time desc
+    </select>
+</mapper>

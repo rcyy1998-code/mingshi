@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.teacher.TeacherJwSpecialityBxMapper">
+
+    <!--
+        LEFT JOIN t_jw_speciality bx ON bx.id = tjsb.jw_speciality_bx_id
+        ,
+        bx.`name` jw_speciality_bx_name
+        -->
+    <select id="all" resultType="com.yq.ms.entity.teacher.TeacherJwSpecialityBx">
+        SELECT
+        tjsb.*,
+        js.`name` jw_speciality_dl_name,
+        jss.`name` jw_speciality_zy_name
+        FROM
+        t_teacher_jw_speciality_bx tjsb
+        LEFT JOIN t_jw_speciality js ON js.id = tjsb.jw_speciality_dl_id
+        LEFT JOIN t_jw_speciality jss ON jss.id = tjsb.jw_speciality_zy_id
+        WHERE
+        tjsb.is_delete = 0
+        AND tjsb.teacher_id = #{v.teacherId}
+        <if test="v.jwSpecialityDlId!=null">
+            AND tjsb.jw_speciality_dl_id = #{v.jwSpecialityDlId}
+        </if>
+        <if test="v.jwSpecialityZyId!=null">
+            AND tjsb.jw_speciality_zy_id = #{v.jwSpecialityZyId}
+        </if>
+
+
+    </select>
+    <select id="gjbxcxjs" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.entity.jw.JwCourse">
+        SELECT
+        ti.*
+        FROM
+        t_teacher_jw_speciality_bx bx
+        LEFT JOIN t_teacher_information ti ON bx.teacher_id=ti.id
+        WHERE
+        bx.is_delete = 0
+        AND bx.jw_speciality_dl_id = #{v.dlId}
+        AND bx.jw_speciality_zy_id = #{v.zyId}
+        AND bx.jw_speciality_bx_id =#{v.bxId}
+    </select>
+
+    <select id="gjbxcxjs1" resultType="com.yq.ms.entity.teacher.TeacherInformation" parameterType="com.yq.ms.entity.jw.JwCourse">
+        SELECT
+        ti.*
+        FROM
+        t_teacher_jw_speciality bx
+        LEFT JOIN t_teacher_information ti ON bx.teacher_id=ti.id
+        WHERE
+        bx.is_delete = 0 AND ti.id IS NOT NULL
+        AND bx.jw_speciality_dl_id = #{v.dlId}
+        AND bx.jw_speciality_zy_id = #{v.zyId}
+    </select>
+</mapper>

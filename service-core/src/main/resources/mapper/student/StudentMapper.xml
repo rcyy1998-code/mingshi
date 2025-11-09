@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.student.StudentMapper">
+
+    <select id="page" parameterType="com.yq.ms.entity.common.PageVo" resultType="com.yq.ms.entity.student.Student">
+        SELECT
+        s.*
+        FROM
+        t_student_extend se
+        LEFT JOIN t_student s ON s.id=se.student_id
+        WHERE se.is_delete=0 AND s.is_delete=0 AND se.parent_id=#{v.id}
+
+    </select>
+
+    <select id="pageHt" parameterType="com.yq.ms.vo.StudentVo" resultType="com.yq.ms.entity.student.Student">
+        SELECT
+        s.*,u.wechat_name yhmc
+        FROM
+        t_student s
+        LEFT JOIN t_user u ON u.id=s.user_id
+        WHERE s.is_delete=0
+        <if test="v.mobile!=null and v.mobile!=''">
+            and s.mobile like '%' #{v.mobile} '%'
+        </if>
+        <if test="v.sex!=null">
+            and s.gender =#{v.sex}
+        </if>
+        <if test="v.username!=null and v.username!=''">
+            and s.username like '%' #{v.username} '%'
+        </if>
+        order by id desc
+
+    </select>
+</mapper>

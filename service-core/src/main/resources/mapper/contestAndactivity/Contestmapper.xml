@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.contestAndactivity.ContestMapper">
+    <select id="myPage" resultType="com.yq.ms.entity.contestAndactivity.model.MyContestModel">
+        SELECT * FROM
+            (SELECT tcon.*,trc.point_name,trc.begin_develop_time,trc.over_develop_time,trc.id pointId,tsr.works_examine,tsr.is_works,
+                    tsr.examine studentExamine,tcft.id formTeamId,tcft.is_leader,tsr.phone stuphone,tcr.contest_over,tsr.create_time studentCreateTime,
+                    trc.begin_application_time,trc.over_application_time,tcr.state isPromoted,tcft.id_card,tcft.team_id,
+                    tcr.contest_form_id,tcft.username stuName,tsr.entry_type AS joinType,tor.name oranName,tsr.fee,tsr.fee_type,tsr.fee_examine,tsr.refund_type,tsr.refund_examine,tsr.refund_fee
+        FROM t_contest_form_team  tcft
+                    LEFT JOIN t_student_registration tsr on  tcft.contest_form_id = tsr.id
+                     LEFT JOIN t_contest tcon  ON tsr.contest_id   =  tcon.id
+                    left join t_organization tor on tcon.create_user_id = tor.id
+                    LEFT JOIN t_contest_result tcr on  tsr.id   =  tcr.contest_form_id
+                    LEFT JOIN t_registration_competition_point trc on  tcr.contest_extend_id =   trc.id
+             WHERE tcft.create_user_id = #{model.createUserId} and tsr.is_delete = 0
+             and tcr.is_delete = 0  and trc.is_delete = 0 and tcft.is_delete = 0
+        /*全部-代付款-开展中-待退款-已完成*/
+                 <if test="model.type ==0">
+                    and tsr.examine = 0 or tsr.works_examine = 0
+                 </if>
+               <if test="model.type ==1">
+                  and   tsr.fee_examine = 0
+               </if>
+                <if test="model.type ==2">
+                    and trc.begin_develop_time &lt;=#{model.nowDate}
+                    and trc.over_develop_time &gt;=#{model.nowDate}
+                </if>
+                <if test="model.type ==3">
+                    and tsr.fee_examine = 2
+                </if>
+
+                <if test="model.type ==4">
+                    and (tcr.state = -1 or trc.over_develop_time &lt;=#{model.nowDate} or tsr.fee_examine = 3 or tsr.fee_examine = 5 )
+                </if>
+                /*学生id*/
+                <if test="model.stuId !=null">
+                    and   tcft.student_id = #{model.stuId}
+                </if>
+                /*赛事类型*/
+                <if test="model.contestType !=null">
+                    and  tcon.contest_type=#{model.contestType}
+                </if>
+                /*机构id*/
+                 <if test="model.organizationId !=null">
+                     and   tcon.create_user_id = #{model.organizationId}
+                 </if>
+
+                 /*参赛类型*/
+                <if test="model.entryType !=null">
+                    and  tsr.entry_type = #{model.entryType}
+                </if>
+               and tcr.create_time HAVING 1
+             order by tcr.create_time DESC)as tt
+            GROUP BY tt.team_id
+    </select>
+
+    <select id="myPageToOne" resultType="com.yq.ms.entity.contestAndactivity.model.MyContestModel">
+    SELECT * FROM
+        (SELECT tcon.*,trc.point_name,trc.begin_develop_time,trc.over_develop_time,trc.id pointId,tsr.phone stuphone,
+        tsr.examine studentExamine,tsr.id_card,tcr.contest_over,tsr.create_time studentCreateTime,
+        trc.begin_application_time,trc.over_application_time,tcr.state isPromoted,
+        tcr.contest_form_id,tsr.stu_name,tsr.entry_type AS joinType,tor.name oranName,tsr.fee,tsr.fee_type,tsr.fee_examine,tsr.refund_type,tsr.refund_examine,tsr.refund_fee
+        FROM t_student_registration tsr
+        LEFT JOIN t_contest tcon  ON tsr.contest_id   =  tcon.id
+        left join t_organization tor on tcon.create_user_id = tor.id
+        LEFT JOIN t_contest_result tcr on  tsr.id   =  tcr.contest_form_id
+        LEFT JOIN t_registration_competition_point trc on  tcr.contest_extend_id =   trc.id
+        WHERE tsr.create_user_id = #{model.createUserId} and tsr.is_delete = 0
+        and tcr.is_delete = 0  and trc.is_delete = 0 and  tcon.entry_type = 1
+        /*全部-代付款-开展中-待退款-已完成*/
+        <if test="model.type ==0">
+            and (trc.begin_application_time &lt;=#{model.nowDate}
+            or trc.begin_develop_time &gt;#{model.nowDate}  or tsr.fee_examine in (0,1,2,null)
+            or trc.enable = 1)
+        </if>
+        <if test="model.type ==1">
+            and   tsr.fee_examine = 0
+        </if>
+        <if test="model.type ==2">
+            and trc.enable = 1
+        </if>
+        <if test="model.type ==3">
+            and tsr.fee_examine = 2
+        </if>
+
+        <if test="model.type ==4">
+            and (tcr.state = -1 or trc.over_develop_time &lt;=#{model.nowDate} or tsr.fee_examine = 3 or tsr.fee_examine = 5 )
+        </if>
+        /*学生id*/
+        <if test="model.stuId !=null">
+            and  tsr.stu_id = #{model.stuId}
+        </if>
+        /*赛事类型*/
+        <if test="model.contestType !=null">
+            and  tcon.contest_type=#{model.contestType}
+        </if>
+        /*机构id*/
+        <if test="model.organizationId !=null">
+            and  tcon.create_user_id = #{model.organizationId}
+        </if>
+
+        /*参赛类型*/
+        <if test="model.entryType !=null">
+            and tsr.entry_type = #{model.entryType}
+        </if>
+        and tcr.create_time HAVING 1
+        order by tcr.create_time DESC)as tt
+        GROUP BY tt.contest_form_id
+    </select>
+
+
+
+
+<!-- 复制在这里，备用   -->
+    <select id="myPages" resultType="com.yq.ms.entity.contestAndactivity.model.MyContestModel">
+        SELECT * FROM
+        (SELECT tcon.*,trc.point_name,trc.begin_develop_time,trc.over_develop_time,trc.id pointId,
+        tsr.examine studentExamine,
+        trc.begin_application_time,trc.over_application_time,tcr.state isPromoted,
+        tcr.contest_form_id,tsr.stu_name,tsr.entry_type AS joinType,tor.name oranName,tsr.fee,tsr.fee_type,tsr.fee_examine,tsr.refund_type,tsr.refund_examine,tsr.refund_fee
+        FROM t_contest tcon
+        LEFT JOIN t_student_registration tsr on tsr.contest_id = tcon.id
+        left join t_organization tor on tcon.create_user_id = tor.id
+        LEFT JOIN t_contest_result tcr on  tcr.contest_form_id = tsr.id
+        LEFT JOIN t_registration_competition_point trc on trc.id = tcr.contest_extend_id
+        WHERE tsr.create_user_id = #{model.createUserId} and tsr.is_delete = 0
+        and tcr.is_delete = 0  and trc.is_delete = 0
+        /*全部-代付款-开展中-待退款-已完成*/
+        <if test="model.type ==0">
+            and   trc.begin_application_time &lt;=#{model.nowDate}
+            and trc.begin_develop_time &gt;#{model.nowDate}  and tsr.fee_examine in (0,1,2,null)
+        </if>
+        <if test="model.type ==1">
+            and   tsr.fee_examine = 0
+        </if>
+        <if test="model.type ==2">
+            and trc.begin_develop_time &lt;=#{model.nowDate}
+            and trc.over_develop_time &gt;=#{model.nowDate}
+        </if>
+        <if test="model.type ==3">
+            and tsr.fee_examine = 2
+        </if>
+
+        <if test="model.type ==4">
+            and (tcr.state = -1 or trc.over_develop_time &lt;=#{model.nowDate} or tsr.fee_examine = 3 or tsr.fee_examine = 5 )
+
+        </if>
+        /*学生id*/
+        <if test="model.stuId !=null">
+            tsr.stu_id = #{model.stuId}
+        </if>
+        /*赛事类型*/
+        <if test="model.contestType !=null">
+            tcon.contest_type=#{model.contestType}
+        </if>
+        /*机构id*/
+        <if test="model.organizationId !=null">
+            tcon.create_user_id = #{model.organizationId}
+        </if>
+
+        /*参赛类型*/
+        <if test="model.entryType !=null">
+            tcon.entry_type in(1,#{model.entryType})
+        </if>
+        and tcr.create_time HAVING 1
+        order by tcr.create_time DESC)as tt
+        GROUP BY tt.contest_form_id
+
+
+    </select>
+
+    <select id="contestEvery" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM t_student_registration tsr  WHERE  tsr.contest_id = #{contestId} and tsr.is_delete = 0
+        AND tsr.examine = 1 AND (tsr.is_must_update = 1 OR (tsr.is_must_update = 0 and tsr.is_works = 1) )
+        AND ((tsr.is_fee = 0 AND tsr.fee_examine IS NULL)OR(tsr.is_fee = 1 AND tsr.fee_examine = 1))
+        and tsr.create_time like CONCAT('%', #{date}, '%')
+    </select>
+
+    <select id="contestEveryUser" resultType="com.yq.ms.entity.contestAndactivity.StudentRegistration">
+        <if test="type==0">
+            SELECT tsr.*,tcon.contest_name,tcon.contest_type FROM t_student_registration tsr
+            left join t_contest tcon on  tsr.contest_id = tcon.id
+            WHERE   tsr.contest_id = #{contestId}  and  tsr.is_delete = 0
+            AND tsr.examine = 1 AND (tsr.is_must_update = 1 OR (tsr.is_must_update = 0 and tsr.is_works = 1) )
+            AND ((tsr.is_fee = 0 AND tsr.fee_examine IS NULL)OR(tsr.is_fee = 1 AND tsr.fee_examine = 1))
+            and tsr.create_time like CONCAT('%', #{date}, '%')
+        </if>
+        <if test="type==1">
+            SELECT tsr.*,tcon.contest_name,tcon.contest_type FROM t_student_registration tsr
+            left join t_contest tcon on  tsr.contest_id = tcon.id
+            WHERE   tcon.parent_id = #{contestId}  and  tsr.is_delete = 0
+            AND tsr.examine = 1 AND (tsr.is_must_update = 1 OR (tsr.is_must_update = 0 and tsr.is_works = 1) )
+            AND ((tsr.is_fee = 0 AND tsr.fee_examine IS NULL)OR(tsr.is_fee = 1 AND tsr.fee_examine = 1))
+            and tsr.create_time like CONCAT('%', #{date}, '%')
+
+        </if>
+
+    </select>
+
+
+
+    <select id="xgscontest" resultType="com.yq.ms.entity.contestAndactivity.model.MyContestModel">
+        SELECT tcon.*,trcp.point_name,trcp.id pointId,tcon.entry_type AS joinType,tor.name oranName
+                     ,trcp.begin_develop_time,trcp.over_develop_time
+        FROM t_activity_contest_teacher  tact
+        LEFT JOIN  t_contest tcon ON tact.contest_id = tcon.id
+        left join t_organization tor on tcon.create_user_id = tor.id
+        LEFT JOIN  t_registration_competition_point  trcp ON  tcon.id = trcp.contest_id
+        LEFT JOIN  t_attendance_install  tai ON trcp.id =  tai.contest_extend_id
+        WHERE  tact.is_delete = 0 and trcp.is_delete = 0  and tai.is_delete = 0  and tact.teacher_id = #{model.teacherId}
+        <if test="model.contestName !=null and model.contestName !='' ">
+          and   tcon.contest_name like CONCAT('%',#{model.contestName}, '%')
+        </if>
+         and (trcp.over_develop_time &lt;#{model.nowDate} OR (trcp.over_develop_time &gt;= #{model.nowDate} and  trcp.begin_develop_time &lt;= #{model.nowDate}))
+    </select>
+
+
+
+</mapper>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.dynamic.DynamicInformationMapper">
+
+    <select id="cxsclb" resultType="com.yq.ms.entity.dynamic.DynamicInformation">
+        SELECT
+        di.*
+        FROM
+        t_dynamic_zhuanfa_message dzm
+        LEFT JOIN t_dynamic_information di ON di.id = dzm.dynamic_id
+        WHERE
+        dzm.is_delete = 0
+        AND di.is_delete = 0
+        AND dzm.type = 3
+        AND dzm.user_id =#{userId}
+    </select>
+</mapper>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwClassroomWeeklyDayTimeMapper">
+
+    <select id="cxsfcf" parameterType="com.yq.ms.entity.jw.JwClassroomWeeklyDayTime" resultType="java.lang.Long">
+        SELECT
+        COUNT(id)
+        FROM
+        t_jw_classroom_weekly_day_time
+        WHERE is_delete=0 AND organization_id=#{j.organizationId} AND classroom_id=#{j.classroomId} AND weekly_day_id=#{j.weeklyDayId}
+        AND ((skkssj&lt;#{j.skjssj} AND skjssj>#{j.skkssj} ) || (skjssj&lt;#{j.skjssj}  AND skjssj>#{j.skkssj} )) and id!=#{j.id}
+    </select>
+</mapper>

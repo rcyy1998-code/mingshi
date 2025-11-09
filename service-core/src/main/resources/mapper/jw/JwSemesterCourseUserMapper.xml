@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterCourseUserMapper">
+    <select id="queryNowOrpast" resultType="com.yq.ms.entity.jw.JwSemesterCourseUser">
+        SELECT tscu.* FROM t_jw_semester_course_user tscu
+                               LEFT JOIN t_jw_course  tjc ON  tscu.course_id = tjc.id
+        WHERE  tjc.dl_id = #{model.id} and tjc.zy_id = #{model.zyId}
+          and tscu.state  =1
+        and tscu.is_delete = 0
+        <if test="model.type == 1">
+            and tscu.semester_id = #{model.semesterId}
+        </if>
+        <if test="model.type == 2">
+            and tscu.semester_id in
+            <foreach collection="model.semesterIds" open="(" close=")" separator="," item="id" index="i">
+                #{id}
+            </foreach>
+        </if>
+
+    </select>
+    <sql id="kcsql">
+        SELECT
+        jsct.id,
+        jc.`name` kcmc,s.username xymc,o.address kcdz,tor.current_price fy,jsct.rq,jsct.skkssj,jsct.skjssj,jsct.dqkc,jsc.zkc-jsc.cckc zkc,
+        js.state,jcu.student_id,jscuq.id qdid,jscuqj.id qjid,jjs.`name` szjs,jcu.course_id,jscuq.create_time qdsj,jscuqj.create_time qjsj,jscuqj.ly qjly,
+        jcu.order_id,jcu.state zfzt,js.state kczt ,jcu.id jcu_id,orr.audit_state,
+        js.skksrq skksrq,jscc.id jscc_id,jcu.semester_id,js.`name` semester_name
+        FROM
+        t_jw_semester_course_user jcu
+        LEFT JOIN t_student_extend se ON se.student_id = jcu.student_id
+        LEFT JOIN t_jw_semester_course_timetable jsct ON (jsct.semester_id=jcu.semester_id and jsct.organization_id=jcu.organization_id and jsct.course_id=jcu.course_id)
+        LEFT JOIN t_jw_semester_course jsc ON (jsc.semester_id=jcu.semester_id and jsc.organization_id=jcu.organization_id and jsc.course_id=jcu.course_id)
+        LEFT JOIN t_student s ON jcu.student_id=s.id
+        LEFT JOIN t_organization o ON o.id=jcu.organization_id
+        LEFT JOIN t_jw_course jc ON jc.id=jcu.course_id
+        LEFT JOIN t_order tor ON tor.id=jcu.order_id
+        LEFT JOIN t_jw_semester js ON js.id=jcu.semester_id
+        LEFT JOIN t_jw_semester_course_user_qd jscuq ON jscuq.timetable_id=jsct.id
+        LEFT JOIN t_jw_semester_course_user_qj jscuqj ON jscuqj.timetable_id=jsct.id
+        LEFT JOIN t_jw_classroom jjs ON jjs.id=jsct.classroom_id
+        LEFT JOIN t_order_refund_request orr ON orr.order_id=jcu.order_id and orr.is_delete=0
+        LEFT JOIN t_jw_semester_classroom_course jscc ON jscc.organization_id=o.id AND jscc.course_id=jc.id
+        WHERE se.is_delete=0 AND jcu.is_delete=0 AND se.parent_id=#{v.userId}
+        <if test="v.dqrq!=null">
+            AND jsct.rq=#{v.dqrq}
+        </if>
+
+        <if test="v.studentId!=null and v.studentId!=''">
+            AND jcu.student_id=#{v.studentId}
+        </if>
+        <if test="v.kczt!=null">
+            AND js.state=#{v.kczt}
+        </if>
+        <if test="v.ksrq!=null and v.ksrq!='' and (v.kczt==2 or v.kczt==3)">
+            AND jsct.rq>=#{v.ksrq}
+        </if>
+        <if test="v.jsrq!=null and v.jsrq!='' and (v.kczt==2 or v.kczt==3)">
+            AND jsct.rq&lt;=#{v.jsrq}
+        </if>
+
+        <if test="v.zfzt!=null">
+            AND jcu.state=#{v.zfzt}
+        </if>
+        <if test="v.jcuId!=null">
+            AND jcu.id=#{v.jcuId}
+        </if>
+        <if test="v.semesterId!=null">
+            AND jsct.semester_id=#{v.semesterId}
+        </if>
+    </sql>
+    <!--GROUP BY jcu.course_id,jcu.student_id,jcu.semester_id,jcu.organization_id-->
+    <!--GROUP BY jsct.id,jcu.student_id-->
+    <!--
+    <if test="v.zfzt==0">
+
+        </if>
+    -->
+    <!--AND jsct.id IS NOT NULL
+     jsct.rq DESC,
+        jsct.skkssj ASC
+    -->
+    <select id="page" resultType="com.yq.ms.dto.JwSemesterCourseUserDto" parameterType="com.yq.ms.vo.JwSemesterCourseUserVo">
+        
+        <include refid="kcsql"></include>
+
+
+        GROUP BY jcu.course_id,jcu.student_id,jcu.semester_id,jcu.organization_id
+
+        ORDER BY
+        tor.id desc
+    </select>
+
+    <select id="wodekecheng" resultType="com.yq.ms.dto.JwSemesterCourseUserDto" parameterType="com.yq.ms.vo.JwSemesterCourseUserVo">
+
+        <include refid="kcsql"></include>
+        AND jcu.course_id=#{v.courseId}
+        GROUP BY jsct.id,jcu.student_id
+
+        ORDER BY jsct.rq,jsct.skkssj ASC
+    </select>
+
+    <select id="kcb" resultType="com.yq.ms.dto.JwSemesterCourseUserDto" parameterType="com.yq.ms.vo.JwSemesterCourseUserVo">
+
+        <include refid="kcsql"></include>
+        AND jcu.course_id=#{v.courseId}
+        AND jsct.id IS NOT NULL
+        GROUP BY jsct.id
+        ORDER BY jsct.rq,jsct.skkssj ASC
+    </select>
+
+    <select id="qdxy" resultType="com.yq.ms.dto.QdlbDto" >
+        SELECT
+        qd.id,s.username student_name,jsct.dqkc,jsc.zkc,qd.create_time sj,qd.type,CONCAT(SUBSTRINg(s.mobile, 1,3) ,'****',SUBSTRING(s.mobile, 8, 11)) phone
+        ,qd.create_time qdsj
+        FROM
+        t_jw_semester_course_user_qd qd
+        LEFT JOIN t_student s ON s.id=qd.student_id
+        LEFT JOIN t_jw_semester_course_timetable jsct ON jsct.id=qd.timetable_id
+        LEFT JOIN t_jw_semester_course jsc ON (jsc.semester_id=jsct.semester_id and jsc.organization_id=jsct.organization_id and jsc.course_id=jsct.course_id AND jsc.is_delete=0)
+
+        WHERE qd.is_delete=0 AND qd.timetable_id=#{id}
+
+        <if test="name!=null and name!=''">
+            and  s.username like '%' #{name} '%'
+        </if>
+    </select>
+    <select id="gqxy" resultType="com.yq.ms.dto.QdlbDto" >
+        SELECT
+        s.username student_name,jsct.dqkc,jsc.zkc
+        FROM
+        t_jw_semester_course_user jscu
+        LEFT JOIN t_jw_semester_course_timetable jsct ON jscu.semester_id=jsct.semester_id AND jscu.organization_id=jsct.organization_id AND jscu.course_id=jsct.course_id
+        LEFT JOIN t_jw_semester_course_user_qd qd ON qd.timetable_id=jsct.id
+        LEFT JOIN t_jw_semester_course_user_qj qj ON qj.timetable_id=jsct.id
+        LEFT JOIN t_student s ON s.id=jscu.student_id
+        LEFT JOIN t_jw_semester_course jsc ON jsc.semester_id=jsct.semester_id AND jsc.organization_id=jsct.organization_id AND jsc.course_id=jsct.course_id
+        WHERE jscu.is_delete=0 AND jscu.state=1 and ISNULL(jscu.tkzt) AND jsct.id=#{id} AND ISNULL(qd.id) AND ISNULL(qj.id)
+    </select>
+
+
+    <select id="gqjs" resultType="com.yq.ms.dto.QdlbDto" >
+        SELECT
+            s.username student_name,jsct.dqkc,jsc.zkc
+        FROM
+            t_jw_semester_course_user jscu
+                LEFT JOIN t_jw_semester_course_timetable jsct ON jscu.semester_id=jsct.semester_id AND jscu.organization_id=jsct.organization_id AND jscu.course_id=jsct.course_id
+                left join t_jw_semester_course_teacher_qd  qd ON jsct.id = qd.timetable_id
+                LEFT JOIN t_student s ON s.id=jscu.student_id
+                LEFT JOIN t_jw_semester_course jsc ON jsc.semester_id=jsct.semester_id AND jsc.organization_id=jsct.organization_id AND jsc.course_id=jsct.course_id
+        WHERE jscu.is_delete=0 AND jscu.state=1 AND jsct.id=#{id} AND ISNULL(qd.id) and ISNULL(jscu.tkzt)
+    </select>
+
+    <select id="qjxy" resultType="com.yq.ms.dto.QdlbDto" >
+        SELECT
+        qd.id,s.username student_name,jsct.dqkc,jsc.zkc,qd.create_time sj,qd.ly
+        FROM
+        t_jw_semester_course_user_qj qd
+        LEFT JOIN t_student s ON s.id=qd.student_id
+        LEFT JOIN t_jw_semester_course_timetable jsct ON jsct.id=qd.timetable_id
+        LEFT JOIN t_jw_semester_course jsc ON (jsc.semester_id=jsct.semester_id and jsc.organization_id=jsct.organization_id and jsc.course_id=jsct.course_id AND jsc.is_delete=0)
+
+        WHERE qd.is_delete=0 AND qd.timetable_id=#{id}
+    </select>
+
+    <select id="qdlb" resultType="com.yq.ms.dto.QdlbDto" >
+        SELECT
+        jsct.id,
+        s.username studentName,
+        jsct.dqkc,
+        jsc.zkc,
+        s.head_img img,
+        qd.id qdid,
+        qj.id qjid,
+        s.id student_id,
+        CONCAT(
+        SUBSTRINg( s.mobile, 1, 3 ),
+        '****',
+        SUBSTRING( s.mobile, 8, 11 )) phone ,qd.type,jc.`name`,
+
+        jc1.`name` course_name,
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name,
+        IFNULL(qd.create_time,qj.create_time) qdsj,
+        ti.`name` teacher_name,
+        '学员' sf
+        FROM
+        t_jw_semester_course_user jscu
+        LEFT JOIN t_jw_semester_course_timetable jsct ON jscu.semester_id = jsct.semester_id
+        AND jscu.organization_id = jsct.organization_id
+        AND jscu.course_id = jsct.course_id
+        LEFT JOIN t_jw_semester_course_user_qd qd ON qd.timetable_id = jsct.id
+        LEFT JOIN t_jw_semester_course_user_qj qj ON qj.timetable_id = jsct.id
+        LEFT JOIN t_student s ON s.id = jscu.student_id
+        LEFT JOIN t_jw_semester_course jsc ON jsc.semester_id = jsct.semester_id
+        AND jsc.organization_id = jsct.organization_id
+        AND jsc.course_id = jsct.course_id
+        LEFT JOIN t_jw_classroom jc ON jc.id=jsct.classroom_id
+        LEFT JOIN t_jw_course jc1 ON jc1.id = jsc.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id = jc1.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = jc1.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id = jc1.bx_id
+        LEFT JOIN t_teacher_information ti ON ti.id=jsct.teacher_id
+        WHERE jscu.is_delete=0 AND jscu.state=1 AND jsct.id=#{id} and ISNULL(jscu.tkzt)
+
+        <if test="name!=null and name!=''">
+          and  s.username like '%' #{name} '%'
+        </if>
+    </select>
+
+    <select id="kcbmxx" resultType="com.yq.ms.dto.KcbmxxDto" parameterType="com.yq.ms.vo.JwSemesterCourseUserVo">
+        SELECT
+        jscu.id,jscu.organization_id,
+        s.`name` semester_name,
+        jc.`name` course_name,
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name,
+        stu.mobile phone,
+        stu.username student_name,
+        o.order_state,
+        jscu.create_time bmsj,
+        o.is_refund,
+        orr.audit_state,
+        o.id order_id,
+        o.pay_cash,
+        o.pay_type,
+        IFNULL( jsc.zkc,0 ) zkc,
+        (
+        IFNULL( jsc.zkc, 0 ) - (
+        SELECT
+        COUNT( jsct.id )
+        FROM
+        t_jw_semester_course_user_qd qd
+        LEFT JOIN t_jw_semester_course_timetable jsct ON qd.timetable_id=jsct.id
+        WHERE
+        jsct.is_delete = 0
+        AND jsct.semester_id = jscu.semester_id
+        AND jsct.organization_id = jscu.organization_id
+        AND jsct.course_id = jscu.course_id
+        AND qd.student_id = jscu.student_id
+        )) sykc,jscu.create_time
+        FROM
+        t_jw_semester_course_user jscu
+        LEFT JOIN t_jw_semester s ON s.id = jscu.semester_id
+        LEFT JOIN t_jw_course jc ON jc.id = jscu.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id = jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id = jc.bx_id
+        LEFT JOIN t_student stu ON stu.id=jscu.student_id
+        LEFT JOIN t_order o ON o.id=jscu.order_id
+        LEFT JOIN t_order_refund_request orr ON orr.order_id=jscu.order_id and orr.is_delete=0
+        LEFT JOIN t_jw_semester_course jsc ON jsc.semester_id=jscu.semester_id AND jsc.organization_id=jscu.organization_id AND jsc.course_id=jscu.course_id
+
+        WHERE jscu.is_delete=0
+        <if test="v.semesterId!=null">
+            AND jscu.semester_id=#{v.semesterId}
+        </if>
+        <if test="v.organizationId!=null">
+            AND jscu.organization_id=#{v.organizationId}
+        </if>
+        <if test="v.courseId!=null">
+            AND jscu.course_id=#{v.courseId}
+        </if>
+        <if test="v.payType!=null">
+            AND o.pay_type=#{v.payType}
+        </if>
+        <if test="v.dlName!=null and v.dlName!=''">
+            AND dl.`name`  like '%' #{v.dlName} '%'
+        </if>
+
+        <if test="v.studentName!=null and v.studentName!=''">
+            AND stu.username like '%' #{v.studentName} '%'
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND stu.username like '%' #{v.like} '%'
+        </if>
+        <if test="v.phone!=null and v.phone!=null">
+            AND stu.mobile like '%' #{v.phone}  '%'
+        </if>
+        GROUP BY jscu.id
+
+        order by jscu.id desc
+    </select>
+
+    <select id="bmxq" resultType="com.yq.ms.dto.KcbmxxDto" >
+        SELECT
+        jscu.id,
+        s.`name` semester_name,
+        jc.`name` course_name,
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name,
+        stu.username student_name,
+        o.order_state,
+        jscu.create_time bmsj,
+        IFNULL(jsc.zkc,0) zkc,
+        stu.gender,
+        FLOOR( DATEDIFF( CURDATE(), stu.birthday ) / 365.25 ) AS age,
+        (
+        SELECT
+        COUNT( jsct.id )
+        FROM
+        t_jw_semester_course_user_qd qd
+        LEFT JOIN t_jw_semester_course_timetable jsct ON qd.timetable_id=jsct.id
+        WHERE
+        jsct.is_delete = 0
+        AND jsct.semester_id = jscu.semester_id
+        AND jsct.organization_id = jscu.organization_id
+        AND jsct.course_id = jscu.course_id
+        AND qd.student_id = jscu.student_id
+        ) yskc,
+        u.wechat_name,
+        u.phone,
+        o.pay_cash,
+        o.pay_type,
+        o.zfsj_time,
+        u.wechat_name nickname,
+        orr.audit_state,
+        o.id order_id,
+        jscu.organization_id organization_id,
+        org.`name` organization_name,
+        (
+        IFNULL( jsc.zkc, 0 ) - (
+        SELECT
+        COUNT( jsct.id )
+        FROM
+        t_jw_semester_course_user_qd qd
+        LEFT JOIN t_jw_semester_course_timetable jsct ON qd.timetable_id=jsct.id
+        WHERE
+        jsct.is_delete = 0
+        AND jsct.semester_id = jscu.semester_id
+        AND jsct.organization_id = jscu.organization_id
+        AND jsct.course_id = jscu.course_id
+        AND qd.student_id = jscu.student_id
+        )) sykc
+        FROM
+        t_jw_semester_course_user jscu
+        LEFT JOIN t_jw_semester s ON s.id = jscu.semester_id
+        LEFT JOIN t_jw_course jc ON jc.id = jscu.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id = jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id = jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id = jc.bx_id
+        LEFT JOIN t_student stu ON stu.id = jscu.student_id
+        LEFT JOIN t_order o ON o.id = jscu.order_id
+        LEFT JOIN t_jw_semester_course jsc ON ( jsc.semester_id = jscu.semester_id AND jsc.organization_id = jscu.organization_id AND jsc.course_id = jscu.course_id )
+        LEFT JOIN t_user u ON u.id = o.user_id
+        LEFT JOIN t_order_refund_request orr ON orr.order_id = jscu.order_id
+        AND orr.is_delete = 0
+        LEFT JOIN t_organization org ON org.id = jscu.organization_id
+        WHERE
+        jscu.is_delete = 0
+        AND jscu.id = #{id}
+        GROUP BY
+        jscu.id
+    </select>
+</mapper>

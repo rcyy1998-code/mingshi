@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yq.ms.mapper.jw.JwSemesterCourseKcyjMapper">
+
+    <select id="page" resultType="com.yq.ms.entity.jw.JwSemesterCourseKcyj" parameterType="com.yq.ms.vo.JwSemesterCourseKcyjVo">
+        SELECT
+        yj.`id`,
+        yj.`create_time`,
+        yj.`update_time`,
+        yj.`is_delete`,
+        yj.`create_user_id`,
+        yj.`timetable_id`,
+        yj.`yjjs_id`,
+        yj.`byjjs_id`,
+        yj.`yjyy`,
+        yj.`yjtp`,
+        yj.`audit_state`,
+        yj.`audit_user_id`,
+        yj.`audit_time`,
+        yj.`audit_explain`,
+        yj.zkc,
+        jsct.dqkc,
+        ti.`name` byjjsName,
+        jc.id course_id,
+        jc.`name` course_name,
+        sk.`name` yjjs_name,
+        sk.phone yjjs_phone,
+        sk.phone byjjs_phone,
+        dl.`name` dl_name,
+        zy.`name` zy_name,
+        bx.`name` bx_name,
+        o.`name` organization_name
+        FROM
+        t_jw_semester_course_kcyj yj
+        LEFT JOIN t_teacher_information ti ON ti.id=yj.byjjs_id
+        LEFT JOIN t_teacher_information sk ON sk.id=yj.yjjs_id
+        LEFT JOIN t_jw_semester_course_timetable jsct ON jsct.id=yj.timetable_id
+        LEFT JOIN t_jw_course jc ON jc.id=jsct.course_id
+        LEFT JOIN t_jw_speciality dl ON dl.id=jc.dl_id
+        LEFT JOIN t_jw_speciality zy ON zy.id=jc.zy_id
+        LEFT JOIN t_jw_speciality bx ON bx.id=jc.bx_id
+        LEFT JOIN t_organization o ON o.id=jsct.organization_id
+
+
+        WHERE yj.is_delete=0
+        <if test="v.yjjsId!=null">
+            AND yj.yjjs_id=#{v.yjjsId}
+        </if>
+        <if test="v.organizationId!=null">
+            and (ti.organization_id=#{v.organizationId} OR  sk.organization_id=#{v.organizationId})
+        </if>
+        <if test="v.auditState!=null">
+            AND yj.audit_state=#{v.auditState}
+        </if>
+        <if test="v.like!=null and v.like!=''">
+            AND jc.name LIKE '%' #{v.like} '%'
+        </if>
+        <if test="v.cxjg!=null">
+            AND jsct.course_id=#{v.courseId} AND jsct.organization_id=#{v.organizationId1} AND jsct.semester_id=#{v.semesterId}
+        </if>
+    </select>
+    <select id="wdkc" resultType="com.yq.ms.dto.WdkcDto" parameterType="com.yq.ms.entity.jw.JwSemesterCourseKcyj">
+        SELECT
+        jsct.id id,
+        jc.`name` course_name,js.`name` semester_name,o.`name` organization_name,jsct.semester_id,
+        jsct.organization_id,
+        jsct.course_id,
+        teacher_id
+        FROM
+        t_jw_semester_course_timetable jsct
+        LEFT JOIN t_jw_course jc ON jc.id = jsct.course_id
+        LEFT JOIN t_jw_semester js ON js.id=jsct.semester_id
+        LEFT JOIN t_organization o ON o.id=jsct.organization_id
+        WHERE jsct.is_delete=0 AND jsct.rq>#{v.rq} AND jsct.teacher_id=#{v.teacherId}
+        GROUP BY jsct.semester_id,jsct.organization_id,jsct.course_id,teacher_id
+    </select>
+    <select id="kckc" resultType="com.yq.ms.dto.KckcDto"  parameterType="com.yq.ms.entity.jw.JwSemesterCourseKcyj">
+        SELECT
+        jsct.id,
+        jsct.dqkc,
+        jsc.zkc,
+        jsct.rq,
+        jsct.skkssj,
+        jsct.skjssj
+        FROM
+        t_jw_semester_course_timetable jsct
+        LEFT JOIN t_jw_course jc ON jc.id = jsct.course_id
+        LEFT JOIN t_jw_semester_course jsc ON jsc.semester_id=jsct.semester_id AND jsc.organization_id=jsct.organization_id and jsc.course_id=jsct.course_id
+        WHERE jsct.is_delete=0 AND jsct.rq>#{v.rq}
+        AND jsct.teacher_id=#{v.teacherId}
+        AND jsct.course_id=#{v.courseId}
+        AND jsct.organization_id=#{v.organizationId}
+        AND jsct.semester_id=#{v.semesterId}
+    </select>
+</mapper>
